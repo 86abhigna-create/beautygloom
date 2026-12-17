@@ -1,0 +1,6 @@
+{
+  "name": "SKINORA",
+  "description": "SKINORA — Clean, modern skincare, botanical haircare, and weightless colour cosmetics crafted for Indian skin tones and climates.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

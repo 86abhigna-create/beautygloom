@@ -1,0 +1,995 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKINORA — Your Beauty, Your Confidence.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0ffe948b607a7df0===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold-star': '#C58B2B',
+        'champagne-tint': '#F3E8DE',
+        'blush-tint': '#FFECEE',
+        'light-primary': '#813A49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#9E5161',
+        'light-on-primary-container': '#FFE2E5',
+        'light-secondary': '#775749',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FED4C2',
+        'light-on-secondary-container': '#5D4033',
+        'light-tertiary': '#175C33',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#337549',
+        'light-on-tertiary-container': '#B2F9C2',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F6',
+        'light-on-background': '#1C1C1A',
+        'light-surface': '#FCF9F6',
+        'light-surface-dim': '#DCDAD7',
+        'light-surface-bright': '#FCF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F0',
+        'light-surface-container': '#F0EDEA',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E5E2DF',
+        'light-on-surface': '#1C1C1A',
+        'light-surface-variant': '#F5DDDF',
+        'light-on-surface-variant': '#534345',
+        'light-outline': '#857275',
+        'light-outline-variant': '#D8C1C3',
+        'light-inverse-surface': '#31302F',
+        'light-inverse-on-surface': '#F3F0ED',
+        'light-inverse-primary': '#FFB2BF',
+        'dark-primary': '#FFB2BF',
+        'dark-on-primary': '#581A2A',
+        'dark-primary-container': '#9E5161',
+        'dark-on-primary-container': '#FFE2E5',
+        'dark-secondary': '#E6BEAD',
+        'dark-on-secondary': '#442A1F',
+        'dark-secondary-container': '#5D4033',
+        'dark-on-secondary-container': '#D4AD9C',
+        'dark-tertiary': '#91D6A1',
+        'dark-on-tertiary': '#00391A',
+        'dark-tertiary-container': '#337549',
+        'dark-on-tertiary-container': '#B2F9C2',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131312',
+        'dark-on-background': '#E5E2DF',
+        'dark-surface': '#131312',
+        'dark-surface-dim': '#131312',
+        'dark-surface-bright': '#393937',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1C1C1A',
+        'dark-surface-container': '#20201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#353533',
+        'dark-on-surface': '#E5E2DF',
+        'dark-surface-variant': '#534345',
+        'dark-on-surface-variant': '#D8C1C3',
+        'dark-outline': '#A08C8E',
+        'dark-outline-variant': '#534345',
+        'dark-inverse-surface': '#E5E2DF',
+        'dark-inverse-on-surface': '#31302F',
+        'dark-inverse-primary': '#924757',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section': '72px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Crimson Pro"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=Commissioner:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-surface-variant selection:text-light-on-surface">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Top Announcement Strip -->
+    <div class="bg-light-surface-variant text-light-on-surface-variant py-2 px-gutter-lg text-center">
+      <p class="font-label text-label-md" data-design-text-token="label-md">
+        Complimentary pan-India shipping on orders above ₹999 · Dermatologically tested formulations
+      </p>
+    </div>
+
+    <!-- Primary Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant/60">
+      <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl h-20 flex items-center justify-between gap-gutter-lg">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button type="button" id="mobile-menu-btn" aria-label="Open menu" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+          <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
+            </span>
+            <span class="font-headline text-headline-md tracking-wide text-light-on-surface" data-design-text-token="headline-md">SKINORA</span>
+          </a>
+        </div>
+
+        <!-- Center Navigation Links -->
+        <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#top" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary py-1 whitespace-nowrap" data-design-text-token="label-lg">Home</a>
+          <a href="#featured" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change py-1 whitespace-nowrap" data-design-text-token="label-lg">Shop</a>
+          <a href="#categories" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change py-1 whitespace-nowrap" data-design-text-token="label-lg">Skincare</a>
+          <a href="#categories" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change py-1 whitespace-nowrap" data-design-text-token="label-lg">Haircare</a>
+          <a href="#categories" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change py-1 whitespace-nowrap" data-design-text-token="label-lg">Makeup</a>
+          <a href="#why-skinora" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change py-1 whitespace-nowrap" data-design-text-token="label-lg">About Us</a>
+          <a href="#footer" class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change py-1 whitespace-nowrap" data-design-text-token="label-lg">Contact Us</a>
+        </nav>
+
+        <!-- Right Utility Actions -->
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button type="button" aria-label="Search products" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+          </button>
+
+          <button type="button" aria-label="Wishlist" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span>
+            <span id="wishlist-count" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md tabular-nums">
+              <span data-design-text-token="label-md">2</span>
+            </span>
+          </button>
+
+          <button type="button" aria-label="Shopping cart" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
+            <span id="cart-count" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-md tabular-nums">
+              <span data-design-text-token="label-md">1</span>
+            </span>
+          </button>
+
+          <a href="#login" class="hidden sm:inline-flex items-center gap-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-variant transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">person</span>
+            <span>Login / Sign Up</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer Menu -->
+      <div id="mobile-menu" hidden class="lg:hidden border-t border-light-outline-variant/60 bg-light-surface px-gutter-lg py-gutter-md">
+        <nav aria-label="Mobile navigation" class="flex flex-col gap-gutter-sm">
+          <a href="#top" class="font-label text-label-lg text-light-primary py-1.5">Home</a>
+          <a href="#featured" class="font-label text-label-lg text-light-on-surface py-1.5">Shop</a>
+          <a href="#categories" class="font-label text-label-lg text-light-on-surface py-1.5">Skincare</a>
+          <a href="#categories" class="font-label text-label-lg text-light-on-surface py-1.5">Haircare</a>
+          <a href="#categories" class="font-label text-label-lg text-light-on-surface py-1.5">Makeup</a>
+          <a href="#why-skinora" class="font-label text-label-lg text-light-on-surface py-1.5">About Us</a>
+          <a href="#footer" class="font-label text-label-lg text-light-on-surface py-1.5">Contact Us</a>
+          <a href="#login" class="font-label text-label-lg text-light-primary py-1.5">Login / Sign Up</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- 1. Hero Section -->
+      <section class="bg-light-surface-container-low">
+        <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl py-section-sm lg:py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+          <div class="lg:col-span-6 flex flex-col items-start gap-gutter-lg">
+            <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md">
+              <span data-design-text-token="label-md">Your Beauty, Your Confidence.</span>
+            </span>
+
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance" data-design-text-token="display-lg">
+              Discover Your Natural Glow.
+            </h1>
+
+            <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Thoughtfully formulated skincare, botanical haircare, and weightless colour cosmetics crafted for Indian skin tones and climates—clean, authentic, and gentle enough for every ritual.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-2">
+              <a href="#featured" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-3.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Shop Now</span>
+              </a>
+
+              <a href="#categories" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface px-gutter-xl py-3.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                <span data-design-text-token="label-lg">Explore Collection</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="relative rounded-xl overflow-hidden bg-champagne-tint aspect-[4/3] shadow-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDInd-c1Q2b_y_dD0TT3RH0OVssHb8xaRPWONaPjxQoa9VcgAWYpvzLhrsFu5CgLafYlfHaXm7-TnmqlHs8efCqQ7UHACOIrro3fBh5o4u09abxuya1tRS0rAlvfgOTG0o7XI1eyaWBG_nBw9TP9AJ5z7MJK5zB9McBucIebLQFowwJiE7IyPLrGCiqmjYmrdwmUTKFDRvqkOsfWT5q5UO35cpx09GSbtV8CMM1tAZLA-2wklAun-4dxfHwWefSO40Kjw" alt="Woman with luminous natural skin applying SKINORA botanical facial serum in warm morning light" class="w-full h-full object-cover" data-stitch-original-src="2d7fbce9f02eb008===../../images/hero_skincare_editorial.jpg">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Shop by Category -->
+      <section id="categories" class="py-section-sm lg:py-section bg-light-surface">
+        <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Shop by Category</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1 text-balance" data-design-text-token="body-md">Curated rituals across skin, hair, colour, and daily self-care.</p>
+            </div>
+            <a href="#featured" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline whitespace-nowrap" data-design-text-token="label-lg">
+              <span>View all categories</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md lg:gap-gutter-lg items-stretch">
+            <!-- Category 1: Skincare -->
+            <a href="#skincare" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-sm flex flex-col gap-gutter-sm transition-all duration-state-change ease-state-change hover:border-light-primary/40 hover:shadow-sm">
+              <div class="rounded-md bg-champagne-tint aspect-square overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCo7ZvGQ3vQ3nuG5KZ2RaOrIio3vVOVCVKxuwYOmLDowuFwNWpsTjqlpIr28AVdFDIoWCFSwNut_p2-mjIDV4gcK5q-8Cm6q_vU9I76bnh9vxDvTZ8AoVgc1DOqfWiNTGOUzA-QD6xRaQOnjFofdnnXMQYhmOANbWavh6R_49dwGuxa_Kd8eIeplIsRjYwSBzUrjf3NXMO4wLsHUxOQITws7BnMSVmFenTxxWdRJhKwihKdcb66" alt="SKINORA Skincare serums and creams" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]" data-stitch-original-src="e3f826eff6eb8740===../../images/cat_skincare.jpg">
+              </div>
+              <div class="px-gutter-xs pb-gutter-xs flex items-center justify-between gap-gutter-xs">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors duration-state-change" data-design-text-token="title-md">Skincare</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">42 essentials</p>
+                </div>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+              </div>
+            </a>
+
+            <!-- Category 2: Haircare -->
+            <a href="#haircare" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-sm flex flex-col gap-gutter-sm transition-all duration-state-change ease-state-change hover:border-light-primary/40 hover:shadow-sm">
+              <div class="rounded-md bg-champagne-tint aspect-square overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnoI40WpzyH2SvdBgBmwSPcBakffE3PjXSjk9xiQgI94vBek2O-2FOXuKUZGInO9F7WrhQl8NcfWtf_w7kwKIF1bZUJ3hPENQJ_JPVFZ6lNXxTmrZmJSxsmOidn7X0Az0JfI9JEnZFoUDECuVfOfizRF5xMgqgkth6jsHLPW1tM7wHUsMXg1Pg3Jb-j9meIBG1kaRFcOCl71OteaGB8iQRTeF_KBX773G3jE4Oq6BQzlbRhtkFvA" alt="SKINORA Haircare oils and conditioners" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]" data-stitch-original-src="6dd22a074773e740===../../images/cat_haircare.jpg">
+              </div>
+              <div class="px-gutter-xs pb-gutter-xs flex items-center justify-between gap-gutter-xs">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors duration-state-change" data-design-text-token="title-md">Haircare</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">28 essentials</p>
+                </div>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+              </div>
+            </a>
+
+            <!-- Category 3: Makeup -->
+            <a href="#makeup" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-sm flex flex-col gap-gutter-sm transition-all duration-state-change ease-state-change hover:border-light-primary/40 hover:shadow-sm">
+              <div class="rounded-md bg-champagne-tint aspect-square overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCW2e7yk8cHG083DLB45PaqBiBh71e2NBxOWYkacAuOVCJmc7K0IXGnjP3YpsUsvi4XitYnOk9yADTTTToDPL6AdUZoMQIMToLi1-auQMPc2sdP2fvN1zC6fsAsum_NY5WaQI9YencVnAFRqnnKXnS8mGhla_HkG4xQLJ9WtcLfU7aGeQinZtWkCJtA-CoQZERDJG_VbzFsEny3t6i6UrWKnYjW-0EPjMzvCp_cKCaXfJY-rmg" alt="SKINORA Makeup lipsticks and compacts" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]" data-stitch-original-src="7c675b17c14a59ef===../../images/cat_makeup.jpg">
+              </div>
+              <div class="px-gutter-xs pb-gutter-xs flex items-center justify-between gap-gutter-xs">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors duration-state-change" data-design-text-token="title-md">Makeup</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">36 shades</p>
+                </div>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+              </div>
+            </a>
+
+            <!-- Category 4: Body Care -->
+            <a href="#bodycare" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-sm flex flex-col gap-gutter-sm transition-all duration-state-change ease-state-change hover:border-light-primary/40 hover:shadow-sm">
+              <div class="rounded-md bg-champagne-tint aspect-square overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDf_CkfRNNkeHQl6ZB9zrN8gkt_-btCmYkuNYIwnd5X2DVBvfaGA8DR9o3qp4YIBjEz611_A06b4dTvqnRhA0norI6FULPLo62VfJedhUaIrcp_zGlEKSAA0wzUtlBzYXh3TInN_B8T1soucIcLT9qB4dMu1YMsMPhxloALlv-R_59zKfVW3crKk8cSZuMXIwN4_e9rKzaovbUPCn-TGj0jXumht39O0VBr72XIwv1zClYYRc3B" alt="SKINORA Body Care whipped butter and bath oils" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]" data-stitch-original-src="10ec1191c7e90fc1===../../images/cat_bodycare.jpg">
+              </div>
+              <div class="px-gutter-xs pb-gutter-xs flex items-center justify-between gap-gutter-xs">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors duration-state-change" data-design-text-token="title-md">Body Care</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">19 essentials</p>
+                </div>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+              </div>
+            </a>
+
+            <!-- Category 5: Beauty Essentials -->
+            <a href="#essentials" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="group col-span-2 sm:col-span-1 h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-sm flex flex-col gap-gutter-sm transition-all duration-state-change ease-state-change hover:border-light-primary/40 hover:shadow-sm">
+              <div class="rounded-md bg-champagne-tint aspect-square overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCOLO97m6nSWIq1X72w2NcDbSC1SvzOptVRwtxWb6E5iK220A5kK_Ko4pxhB_vgF4eagh592sxI-JGw4fMwxn1KUuUy6YiXZh4EdBepxkK9zbZF1IyaUiYyv3lGeuNp7KI06AtOlDWn5zUBFhgMMz7doNKriJ3OR2vo_liE1wEtR7a68VkiTtXX5-Wn-A0wj3_UKVYw22IVifBbBwqlfCFcm-y7v-6z3T6oLCLZlG9AK_wDbjnBbLxtJA" alt="SKINORA Beauty Essentials facial roller and gua sha" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-[1.03]" data-stitch-original-src="52e54c5aea1f1bed===../../images/cat_essentials.jpg">
+              </div>
+              <div class="px-gutter-xs pb-gutter-xs flex items-center justify-between gap-gutter-xs">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface group-hover:text-light-primary transition-colors duration-state-change" data-design-text-token="title-md">Beauty Essentials</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">14 tools</p>
+                </div>
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant group-hover:text-light-primary" aria-hidden="true">arrow_forward</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Featured Products -->
+      <section id="featured" class="py-section-sm lg:py-section bg-light-surface-container-low">
+        <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Featured Formulations</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Clinically backed actives paired with gentle botanical extracts.</p>
+            </div>
+            <a href="#featured" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline whitespace-nowrap" data-design-text-token="label-lg">
+              <span>Browse all products</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+            <!-- Featured Product 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-md flex flex-col gap-gutter-md transition-shadow duration-state-change ease-state-change hover:shadow-md">
+              <div class="relative rounded-md bg-champagne-tint aspect-[3/4] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDyEWitZeMwDDNGAUZTBuqD45jO3XpWXrWu-0ODNQoVhOwehMNAvoFRhWZuje8QNF1McdTsN6257cQBqRmhuRWglUMRoqZ0nKUfgpGTsgxgTON9HUY9pe_nmBei4cIPP473V747dotxt8ngVZi7ijaPj5_PBdxvPxvBNWhrNNzBY5acNb7ItVKImHclUQXf-HnTL_BmTVU74uWWG12XzP8UZbdxHzwRl3M-rgfZO54bAh1nUunUr4My_yM" alt="SKINORA Botanics Rosehip &amp; Niacinamide Glow Serum" class="w-full h-full object-cover" data-stitch-original-src="ca8f87baa51c96c8===../../images/prod_glow_serum.jpg">
+                <button type="button" data-wishlist-btn aria-label="Add to wishlist" class="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface hover:text-light-primary transition-colors duration-state-change shadow-sm">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                </button>
+              </div>
+              <div class="flex flex-col gap-gutter-xs flex-1">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-secondary uppercase tracking-wider" data-design-text-token="label-md">SKINORA Botanics</span>
+                  <span class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-[15px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    4.9
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Rosehip &amp; Niacinamide Glow Serum</h3>
+                <div class="flex items-baseline gap-gutter-sm mt-auto pt-1">
+                  <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹1,249</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant line-through tabular-nums" data-design-text-token="body-sm">₹1,499</span>
+                </div>
+              </div>
+              <footer>
+                <button type="button" data-add-cart class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                  <span data-design-text-token="label-lg">Add to Cart</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Featured Product 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-md flex flex-col gap-gutter-md transition-shadow duration-state-change ease-state-change hover:shadow-md">
+              <div class="relative rounded-md bg-champagne-tint aspect-[3/4] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDCUn4TetWLwDEgiwcNVxn43-jj2WolGa1-qVQ6YawUC8-4KC6OTnlMU4qW03hb9NkdFU253di8AhT1APHz0UQzVTcfDHW0X-Sh6kj4ofGxqsbrzsVSSjGqgxfDGaDBibKD6uSMvet49OUUXTQlAe0Zbe8D3Hp2qjk9yJswxWk4Q-i7zMfACiwUllBv3mspHgofyAaWdJKSRlIP_k7FjWwcHxb9fXjfBLYMzr45fncFE9YTPEBD3CNKiXKlvIg" alt="SKINORA Derma Ceramide Barrier Cloud Cream" class="w-full h-full object-cover" data-stitch-original-src="2effa549510b143c===../../images/prod_barrier_cream.jpg">
+                <button type="button" data-wishlist-btn aria-label="Add to wishlist" class="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface hover:text-light-primary transition-colors duration-state-change shadow-sm">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                </button>
+              </div>
+              <div class="flex flex-col gap-gutter-xs flex-1">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-secondary uppercase tracking-wider" data-design-text-token="label-md">SKINORA Derma</span>
+                  <span class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-[15px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    4.8
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Ceramide Barrier Cloud Cream</h3>
+                <div class="flex items-baseline gap-gutter-sm mt-auto pt-1">
+                  <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹999</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant line-through tabular-nums" data-design-text-token="body-sm">₹1,199</span>
+                </div>
+              </div>
+              <footer>
+                <button type="button" data-add-cart class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                  <span data-design-text-token="label-lg">Add to Cart</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Featured Product 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-md flex flex-col gap-gutter-md transition-shadow duration-state-change ease-state-change hover:shadow-md">
+              <div class="relative rounded-md bg-champagne-tint aspect-[3/4] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBQcjAI9f_bZoMOtCIxmxwurmiM6Yly3NO1iY-1mCx-BCcyeCl7WZmh1iWQPo5LhwHx6FWpGpA2ClWHhCoVnfbAgtW5kXpLIpOt4FE5FbEfq2KwPWpf1HBB5feowH7JrDUgmqx4x5fkOvSrmzLt77MvWOn_C-UBUC34pUOqnA8XpdXPXhEHsQYuJnq-RJaHcXn_kDvOTnvpyuntnDe_INZdqY7QdAl7eZSfK3z8EzEr2Rtk3x5zYKDdsyQCc7S0uA" alt="SKINORA Sun Invisible Dewy SPF 50 Fluid" class="w-full h-full object-cover" data-stitch-original-src="68729a761a4e0724===../../images/prod_sunscreen_fluid.jpg">
+                <button type="button" data-wishlist-btn aria-label="Add to wishlist" class="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface hover:text-light-primary transition-colors duration-state-change shadow-sm">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                </button>
+              </div>
+              <div class="flex flex-col gap-gutter-xs flex-1">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-secondary uppercase tracking-wider" data-design-text-token="label-md">SKINORA Sun</span>
+                  <span class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-[15px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    4.7
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Invisible Dewy SPF 50 Fluid</h3>
+                <div class="flex items-baseline gap-gutter-sm mt-auto pt-1">
+                  <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹695</span>
+                </div>
+              </div>
+              <footer>
+                <button type="button" data-add-cart class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                  <span data-design-text-token="label-lg">Add to Cart</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Featured Product 4 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-md flex flex-col gap-gutter-md transition-shadow duration-state-change ease-state-change hover:shadow-md">
+              <div class="relative rounded-md bg-champagne-tint aspect-[3/4] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDw7jrODBMrFvPJ5CeEyiq52mP58IQIbTypDCUA3hDg8RbW1Yyfu7XYn3sBcFh5Zmd2xcxs7Xfwq9LhdFOc-SDMc5nQoJ1w71Vc20erZkp5BBsZDUpg1xbS--3qFzXJrV78KyBQxA9QU4q-TyC4dYfKvAwP9PivLtW1hK8HF3oeN_2IIwfhCZHcmR8DC7CVanDopVIwgIOvbgmY3xx2dv2IerWinXztud4tJYIjeoVyUU47rwhzfaubjAQ" alt="SKINORA Atelier Velvet Matte Lipstick in Muted Rose" class="w-full h-full object-cover" data-stitch-original-src="7a1432db417ae424===../../images/prod_velvet_lip.jpg">
+                <button type="button" data-wishlist-btn aria-label="Add to wishlist" class="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface hover:text-light-primary transition-colors duration-state-change shadow-sm">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                </button>
+              </div>
+              <div class="flex flex-col gap-gutter-xs flex-1">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label text-label-md text-light-secondary uppercase tracking-wider" data-design-text-token="label-md">SKINORA Atelier</span>
+                  <span class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                    <span class="material-symbols-outlined text-[15px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    4.9
+                  </span>
+                </div>
+                <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Velvet Matte Lip — Muted Rose</h3>
+                <div class="flex items-baseline gap-gutter-sm mt-auto pt-1">
+                  <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹799</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant line-through tabular-nums" data-design-text-token="body-sm">₹899</span>
+                </div>
+              </div>
+              <footer>
+                <button type="button" data-add-cart class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2.5 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                  <span data-design-text-token="label-lg">Add to Cart</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Best Sellers (Asymmetric Editorial Spotlight + 3 Cards) -->
+      <section id="bestsellers" class="py-section-sm lg:py-section bg-light-surface">
+        <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <div class="lg:col-span-3 flex flex-col gap-gutter-md lg:sticky lg:top-28">
+              <span class="inline-flex self-start items-center px-3 py-1 rounded-full bg-champagne-tint text-light-on-surface font-label text-label-md" data-design-text-token="label-md">Community Favourites</span>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Best Sellers</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Our most repurchased daily rituals—loved for visible hydration, zero white cast, and silk-soft finishes.
+              </p>
+              <a href="#featured" class="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline pt-1" data-design-text-token="label-lg">
+                <span>Shop all best sellers</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+
+            <div class="lg:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-gutter-lg items-stretch">
+              <!-- Best Seller 1 -->
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-md flex flex-col gap-gutter-md transition-shadow duration-state-change hover:shadow-md">
+                <div class="relative rounded-md bg-champagne-tint aspect-[3/4] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCiiXfENH6D-e76dz34ara4aaXsTUnSS19lefkXn9sCZ-gqWmGRTtrc_Fq22Hm6fOwvkc0yvwv-q6yUQSKFGe2nqoNRTG6R6zI7azb2NOwzbfevmdGfxLTNiEeUARwMQaesWWSQ-TRyWL7unWYows_NnOwA8Y7CPrS8tejpKr4a9vhNJ7QvQyt1Q8LwQ5M7HK3kkj5RHCAlw5Ji7RjvSX_hZZseKo2jYCjpetmrd8h_aKKUYGS95z2_z676" alt="SKINORA Botanicals Argan &amp; Hibiscus Hair Repair Elixir" class="w-full h-full object-cover" data-stitch-original-src="c998be6a857512e8===../../images/prod_hair_elixir.jpg">
+                  <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Best Seller</span>
+                  <button type="button" data-wishlist-btn aria-label="Add to wishlist" class="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface hover:text-light-primary transition-colors duration-state-change shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                  </button>
+                </div>
+                <div class="flex flex-col gap-gutter-xs flex-1">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="font-label text-label-md text-light-secondary uppercase tracking-wider" data-design-text-token="label-md">SKINORA Botanicals</span>
+                    <span class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                      <span class="material-symbols-outlined text-[15px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                      4.9
+                    </span>
+                  </div>
+                  <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Argan &amp; Hibiscus Hair Elixir</h3>
+                  <div class="flex items-baseline gap-gutter-sm mt-auto pt-1">
+                    <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹1,099</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant line-through tabular-nums" data-design-text-token="body-sm">₹1,299</span>
+                  </div>
+                </div>
+                <footer>
+                  <button type="button" data-add-cart class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2.5 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                    <span data-design-text-token="label-lg">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- Best Seller 2 -->
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-md flex flex-col gap-gutter-md transition-shadow duration-state-change hover:shadow-md">
+                <div class="relative rounded-md bg-champagne-tint aspect-[3/4] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDyEWitZeMwDDNGAUZTBuqD45jO3XpWXrWu-0ODNQoVhOwehMNAvoFRhWZuje8QNF1McdTsN6257cQBqRmhuRWglUMRoqZ0nKUfgpGTsgxgTON9HUY9pe_nmBei4cIPP473V747dotxt8ngVZi7ijaPj5_PBdxvPxvBNWhrNNzBY5acNb7ItVKImHclUQXf-HnTL_BmTVU74uWWG12XzP8UZbdxHzwRl3M-rgfZO54bAh1nUunUr4My_yM" alt="SKINORA Botanics Rosehip &amp; Niacinamide Glow Serum" class="w-full h-full object-cover" data-stitch-original-src="ca8f87baa51c96c8===../../images/prod_glow_serum.jpg">
+                  <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Best Seller</span>
+                  <button type="button" data-wishlist-btn aria-label="Add to wishlist" class="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface hover:text-light-primary transition-colors duration-state-change shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                  </button>
+                </div>
+                <div class="flex flex-col gap-gutter-xs flex-1">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="font-label text-label-md text-light-secondary uppercase tracking-wider" data-design-text-token="label-md">SKINORA Botanics</span>
+                    <span class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                      <span class="material-symbols-outlined text-[15px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                      4.9
+                    </span>
+                  </div>
+                  <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Rosehip &amp; Niacinamide Glow Serum</h3>
+                  <div class="flex items-baseline gap-gutter-sm mt-auto pt-1">
+                    <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹1,249</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant line-through tabular-nums" data-design-text-token="body-sm">₹1,499</span>
+                  </div>
+                </div>
+                <footer>
+                  <button type="button" data-add-cart class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2.5 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                    <span data-design-text-token="label-lg">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+
+              <!-- Best Seller 3 -->
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/50 p-gutter-md flex flex-col gap-gutter-md transition-shadow duration-state-change hover:shadow-md">
+                <div class="relative rounded-md bg-champagne-tint aspect-[3/4] overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAc1pK_EOAWzx3TywV9deMpMQSFoThrulfpZYVPoebJx1feJZc-Kb8vcbKgjscHa3vfd3QKIU8oelY1-vQbnaNvCk6iBjSbtOo63AM0jqi54L7mBbNxPtIkQ8Hjk_SZCdQk4UNQqnWtZyWjM7BObOppcGT48XIzB0x2h_9BgxxCH9i3nvDiR114d_jRspqVZ1jXzQ4Pv8Fs0kOuzchJ7n0nxV-OIg_5-hjhNR02QiUSt_TILyMkbmegb-3X" alt="SKINORA Derma Peptide Brightening Eye Concentrate" class="w-full h-full object-cover" data-stitch-original-src="3d8380f0586c603b===../../images/prod_peptide_eye.jpg">
+                  <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Best Seller</span>
+                  <button type="button" data-wishlist-btn aria-label="Add to wishlist" class="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest text-light-on-surface hover:text-light-primary transition-colors duration-state-change shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+                  </button>
+                </div>
+                <div class="flex flex-col gap-gutter-xs flex-1">
+                  <div class="flex items-center justify-between gap-gutter-sm">
+                    <span class="font-label text-label-md text-light-secondary uppercase tracking-wider" data-design-text-token="label-md">SKINORA Derma</span>
+                    <span class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                      <span class="material-symbols-outlined text-[15px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                      4.8
+                    </span>
+                  </div>
+                  <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Peptide Brightening Eye Cream</h3>
+                  <div class="flex items-baseline gap-gutter-sm mt-auto pt-1">
+                    <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹1,149</span>
+                  </div>
+                </div>
+                <footer>
+                  <button type="button" data-add-cart class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2.5 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                    <span data-design-text-token="label-lg">Add to Cart</span>
+                  </button>
+                </footer>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Special Offers Banner -->
+      <section class="py-section-sm bg-champagne-tint">
+        <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/50 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
+            <div class="lg:col-span-6 p-gutter-xl lg:p-12 flex flex-col items-start gap-gutter-md">
+              <span class="inline-flex items-center px-3 py-1 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">Seasonal Ritual Offer</span>
+              <h2 class="font-display text-display-md-mobile lg:text-display-md text-light-on-surface text-balance" data-design-text-token="display-md">
+                Save 20% on Curated Radiance Sets
+              </h2>
+              <p class="font-body text-body-lg text-light-on-surface-variant text-pretty" data-design-text-token="body-lg">
+                Pair our Rosehip Glow Serum with the Ceramide Cloud Cream and receive a complimentary travel-size Velvet Rose Lip Tint.
+              </p>
+              <a href="#featured" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="mt-2 inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-3.5 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+                <span data-design-text-token="label-lg">Shop Now</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+            </div>
+            <div class="lg:col-span-6 h-full min-h-[280px]">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC59563UeUDr5UIVSEB3aSPhszSpHqBzGCXAPTP_rzLuQMWxu_5_mYkw-8oCN2hDpesr5M2rnegBblO6kLHhXHJvEqaCHfXxn6M-E6MNoBxr2QYrmuCHKftYJefnTSLvh8ckB3_9GJEEJXgvRTyDJ9LXeSG4suwIBZBYjeqYFyPpw6zymh9ZrgKrfJSj2aw99iGpFuFfHIfu9oWEhMxiOg0xHmsl0irqqYhcTlgeL24PGmWhGjE1vtfY56itMA" alt="SKINORA curated skincare gift set in blush keepsake box" class="w-full h-full object-cover" data-stitch-original-src="378e632bb3d5bd71===../../images/promo_offer_banner.jpg">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. New Arrivals (Horizontal Editorial Cards) -->
+      <section id="new-arrivals" class="py-section-sm lg:py-section bg-light-surface">
+        <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">New Arrivals</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Freshly crafted additions to the SKINORA apothecary.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+            <!-- New Arrival 1 -->
+            <article class="h-full rounded-lg bg-light-surface-container-low border border-light-outline-variant/50 p-gutter-md grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center">
+              <div class="sm:col-span-5 rounded-md bg-champagne-tint aspect-[4/5] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAc1pK_EOAWzx3TywV9deMpMQSFoThrulfpZYVPoebJx1feJZc-Kb8vcbKgjscHa3vfd3QKIU8oelY1-vQbnaNvCk6iBjSbtOo63AM0jqi54L7mBbNxPtIkQ8Hjk_SZCdQk4UNQqnWtZyWjM7BObOppcGT48XIzB0x2h_9BgxxCH9i3nvDiR114d_jRspqVZ1jXzQ4Pv8Fs0kOuzchJ7n0nxV-OIg_5-hjhNR02QiUSt_TILyMkbmegb-3X" alt="Peptide Brightening Eye Concentrate" class="w-full h-full object-cover" data-stitch-original-src="3d8380f0586c603b===../../images/prod_peptide_eye.jpg">
+              </div>
+              <div class="sm:col-span-7 flex flex-col gap-gutter-sm h-full justify-between py-1">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">New Arrival</span>
+                    <span class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                      <span class="material-symbols-outlined text-[15px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                      4.8
+                    </span>
+                  </div>
+                  <h3 class="font-headline text-headline-md text-light-on-surface mt-1" data-design-text-token="headline-md">Peptide Brightening Eye Concentrate</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Tri-peptide complex with caffeine and hyaluronic acid to visibly depuff and hydrate delicate under-eye skin.
+                  </p>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-md pt-2">
+                  <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹1,149</span>
+                  <button type="button" data-add-cart class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-2.5 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                    <span data-design-text-token="label-lg">Add to Cart</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            <!-- New Arrival 2 -->
+            <article class="h-full rounded-lg bg-light-surface-container-low border border-light-outline-variant/50 p-gutter-md grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center">
+              <div class="sm:col-span-5 rounded-md bg-champagne-tint aspect-[4/5] overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDCUn4TetWLwDEgiwcNVxn43-jj2WolGa1-qVQ6YawUC8-4KC6OTnlMU4qW03hb9NkdFU253di8AhT1APHz0UQzVTcfDHW0X-Sh6kj4ofGxqsbrzsVSSjGqgxfDGaDBibKD6uSMvet49OUUXTQlAe0Zbe8D3Hp2qjk9yJswxWk4Q-i7zMfACiwUllBv3mspHgofyAaWdJKSRlIP_k7FjWwcHxb9fXjfBLYMzr45fncFE9YTPEBD3CNKiXKlvIg" alt="Ceramide &amp; Squalane Night Recovery Balm" class="w-full h-full object-cover" data-stitch-original-src="2effa549510b143c===../../images/prod_barrier_cream.jpg">
+              </div>
+              <div class="sm:col-span-7 flex flex-col gap-gutter-sm h-full justify-between py-1">
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">New Arrival</span>
+                    <span class="inline-flex items-center gap-1 font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">
+                      <span class="material-symbols-outlined text-[15px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                      4.9
+                    </span>
+                  </div>
+                  <h3 class="font-headline text-headline-md text-light-on-surface mt-1" data-design-text-token="headline-md">Squalane Night Recovery Balm</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                    Cushioning overnight moisturizer with plant-derived squalane and 5 essential ceramides for calm morning skin.
+                  </p>
+                </div>
+                <div class="flex items-center justify-between gap-gutter-md pt-2">
+                  <div class="flex items-baseline gap-gutter-sm">
+                    <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">₹1,349</span>
+                    <span class="font-body text-body-sm text-light-on-surface-variant line-through tabular-nums" data-design-text-token="body-sm">₹1,599</span>
+                  </div>
+                  <button type="button" data-add-cart class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-2.5 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+                    <span data-design-text-token="label-lg">Add to Cart</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Why Choose SKINORA? -->
+      <section id="why-skinora" class="py-section-sm lg:py-section bg-light-surface-container-low border-y border-light-outline-variant/40">
+        <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="max-w-xl mb-gutter-xl">
+            <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Why Choose SKINORA?</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant mt-1 text-balance" data-design-text-token="body-md">Every bottle and order is backed by transparency and care.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-variant text-light-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified</span>
+              </span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Quality Beauty Products</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Clean, cruelty-free, and dermatologically tested formulas.</p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-variant text-light-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">lock</span>
+              </span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Easy &amp; Secure Shopping</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Encrypted UPI, card, and cash-on-delivery checkout.</p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-variant text-light-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">science</span>
+              </span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Authentic Information</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Full ingredient percentages and clear how-to-use guidance.</p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-variant text-light-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_shipping</span>
+              </span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Convenient Delivery</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Plastic-neutral packaging delivered across 18,000+ PIN codes.</p>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-variant text-light-primary">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">support_agent</span>
+              </span>
+              <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Customer Support</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Dedicated skincare advisors available 7 days a week.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Customer Reviews -->
+      <section class="py-section-sm lg:py-section bg-light-surface">
+        <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Loved by Our Community</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-1" data-design-text-token="body-md">Real routines, real results from verified SKINORA shoppers.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Review 1 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/50 shadow-sm flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Ananya Deshmukh</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Verified Buyer · Mumbai</p>
+                </div>
+                <span class="inline-flex items-center gap-1 text-light-on-surface font-label text-label-md tabular-nums" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  4.9
+                </span>
+              </header>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty flex-1" data-design-text-token="body-md">
+                &#34;The Rosehip &amp; Niacinamide Glow Serum absorbed within seconds and left my skin calm and luminous all day without feeling sticky.&#34;
+              </p>
+              <p class="font-label text-label-md text-light-secondary" data-design-text-token="label-md">Purchased: Rosehip Glow Serum</p>
+            </article>
+
+            <!-- Review 2 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/50 shadow-sm flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Priya Nair</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Verified Buyer · Bengaluru</p>
+                </div>
+                <span class="inline-flex items-center gap-1 text-light-on-surface font-label text-label-md tabular-nums" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  5.0
+                </span>
+              </header>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty flex-1" data-design-text-token="body-md">
+                &#34;Finally a sunscreen fluid that leaves zero white cast on medium-deep skin and sits effortlessly under my daily compact powder.&#34;
+              </p>
+              <p class="font-label text-label-md text-light-secondary" data-design-text-token="label-md">Purchased: Invisible Dewy SPF 50</p>
+            </article>
+
+            <!-- Review 3 -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-lg bg-light-surface-container-lowest p-gutter-lg border border-light-outline-variant/50 shadow-sm flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div>
+                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Riya Kapoor</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Verified Buyer · New Delhi</p>
+                </div>
+                <span class="inline-flex items-center gap-1 text-light-on-surface font-label text-label-md tabular-nums" data-design-text-token="label-md">
+                  <span class="material-symbols-outlined text-[16px] text-gold-star" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  4.8
+                </span>
+              </header>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty flex-1" data-design-text-token="body-md">
+                &#34;The Velvet Matte Lip in Muted Rose feels like a balm and stays put through coffee. Delivery arrived in two days in recyclable packaging.&#34;
+              </p>
+              <p class="font-label text-label-md text-light-secondary" data-design-text-token="label-md">Purchased: Velvet Matte Lip</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Newsletter Section -->
+      <section class="py-section-sm lg:py-section bg-blush-tint border-t border-light-outline-variant/40">
+        <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+          <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">Join the SKINORA Journal</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+            Receive seasonal skincare notes, new formulation previews, and 10% off your first ritual.
+          </p>
+          <form id="newsletter-form" class="mt-2 w-full max-w-md flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+            <label for="newsletter-email" class="sr-only">Email address</label>
+            <input id="newsletter-email" type="email" required placeholder="Enter your email address" class="flex-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-gutter-lg py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-3 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container whitespace-nowrap">
+              <span data-design-text-token="label-lg">Subscribe</span>
+            </button>
+          </form>
+          <p id="newsletter-status" hidden class="font-label text-label-md text-light-tertiary" role="status">
+            Thank you for subscribing to SKINORA. Check your inbox for your welcome note.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 10. Footer -->
+    <footer id="footer" class="bg-light-surface-container text-light-on-surface border-t border-light-outline-variant/50">
+      <div class="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl py-section-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-light-outline-variant/50">
+          <!-- Brand Column -->
+          <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">spa</span>
+              </span>
+              <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">SKINORA</span>
+            </div>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-xs text-pretty" data-design-text-token="body-md">
+              Your Beauty, Your Confidence. Clean, modern skincare, haircare, and cosmetics crafted for everyday radiance.
+            </p>
+            <div class="flex items-center gap-gutter-sm pt-1">
+              <a href="#instagram" aria-label="SKINORA on Instagram" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:text-light-primary transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+              </a>
+              <a href="#youtube" aria-label="SKINORA on YouTube" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:text-light-primary transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">smart_display</span>
+              </a>
+              <a href="#share" aria-label="Share SKINORA" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:text-light-primary transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Shop Links -->
+          <div class="lg:col-span-2 flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Shop</h3>
+            <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+              <li><a href="#categories" class="hover:text-light-primary transition-colors">Skincare</a></li>
+              <li><a href="#categories" class="hover:text-light-primary transition-colors">Haircare</a></li>
+              <li><a href="#categories" class="hover:text-light-primary transition-colors">Makeup</a></li>
+              <li><a href="#categories" class="hover:text-light-primary transition-colors">Body Care</a></li>
+              <li><a href="#categories" class="hover:text-light-primary transition-colors">Beauty Essentials</a></li>
+            </ul>
+          </div>
+
+          <!-- Brand & Help -->
+          <div class="lg:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Company &amp; Support</h3>
+            <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+              <li><a href="#why-skinora" class="hover:text-light-primary transition-colors">About Us</a></li>
+              <li><a href="#footer" class="hover:text-light-primary transition-colors">Contact</a></li>
+              <li><a href="#faqs" class="hover:text-light-primary transition-colors">FAQs</a></li>
+            </ul>
+          </div>
+
+          <!-- Policies -->
+          <div class="lg:col-span-3 flex flex-col gap-gutter-sm">
+            <h3 class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Policies</h3>
+            <ul class="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
+              <li><a href="#privacy" class="hover:text-light-primary transition-colors">Privacy Policy</a></li>
+              <li><a href="#terms" class="hover:text-light-primary transition-colors">Terms and Conditions</a></li>
+              <li><a href="#shipping" class="hover:text-light-primary transition-colors">Shipping Policy</a></li>
+              <li><a href="#returns" class="hover:text-light-primary transition-colors">Return Policy</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-light-on-surface-variant">
+          <p data-design-text-token="body-sm">© 2026 SKINORA Beauty Pvt. Ltd. All rights reserved.</p>
+          <p data-design-text-token="body-sm">Carefully crafted for radiant everyday rituals.</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Interactive Cart & Wishlist Feedback -->
+  <div id="toast" hidden role="status" class="fixed bottom-6 right-6 z-50 rounded-full bg-light-inverse-surface text-light-inverse-on-surface px-gutter-lg py-3 font-label text-label-md shadow-md flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-[18px] text-light-inverse-primary" aria-hidden="true">check_circle</span>
+    <span id="toast-message">Added to your bag</span>
+  </div>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('mobile-menu-btn');
+      var mobileMenu = document.getElementById('mobile-menu');
+      if (menuBtn && mobileMenu) {
+        menuBtn.addEventListener('click', function () {
+          mobileMenu.hidden = !mobileMenu.hidden;
+        });
+      }
+
+      var cartBadge = document.querySelector('#cart-count span');
+      var wishlistBadge = document.querySelector('#wishlist-count span');
+      var toast = document.getElementById('toast');
+      var toastMsg = document.getElementById('toast-message');
+      var toastTimer;
+
+      function showToast(msg) {
+        if (!toast || !toastMsg) return;
+        toastMsg.textContent = msg;
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.hidden = true;
+        }, 2200);
+      }
+
+      document.querySelectorAll('[data-add-cart]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (cartBadge) {
+            cartBadge.textContent = String(parseInt(cartBadge.textContent || '0', 10) + 1);
+          }
+          showToast('Added to shopping bag');
+        });
+      });
+
+      document.querySelectorAll('[data-wishlist-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var icon = btn.querySelector('.material-symbols-outlined');
+          var active = btn.getAttribute('data-wishlisted') === 'true';
+          btn.setAttribute('data-wishlisted', active ? 'false' : 'true');
+          if (icon) {
+            icon.style.fontVariationSettings = active ? "'FILL' 0" : "'FILL' 1";
+          }
+          btn.classList.toggle('text-light-primary', !active);
+          if (wishlistBadge) {
+            var count = parseInt(wishlistBadge.textContent || '0', 10);
+            wishlistBadge.textContent = String(active ? Math.max(0, count - 1) : count + 1);
+          }
+          showToast(active ? 'Removed from wishlist' : 'Saved to wishlist');
+        });
+      });
+
+      var form = document.getElementById('newsletter-form');
+      var status = document.getElementById('newsletter-status');
+      if (form && status) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          status.hidden = false;
+          form.reset();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

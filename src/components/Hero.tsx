@@ -1,0 +1,109 @@
+import React, { useEffect, useState } from 'react';
+import { IMAGES } from '../data/catalog';
+import { StoreImage } from './StoreImage';
+
+const HERO_SLIDES = [
+  {
+    src: IMAGES.hero,
+    alt: 'Beauty Bloom — Pastel Pink Beauty Product Collage',
+  },
+  {
+    src: IMAGES.heroSlide2,
+    alt: 'Beauty Bloom — Glamorous Rose-Kissed Beauty Flat Lay',
+  },
+];
+
+export const Hero: React.FC = () => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || HERO_SLIDES.length <= 1) return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const goPrev = () => {
+    setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  };
+
+  const goNext = () => {
+    setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+  };
+
+  return (
+    <section className="bg-light-surface-container-low pt-2 pb-3 sm:pt-3 sm:pb-4">
+      <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+        <div
+          className="w-full relative rounded-2xl overflow-hidden shadow-sm aspect-video max-h-[540px] bg-champagne-tint/30 group"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          aria-roledescription="carousel"
+          aria-label="Featured beauty collections"
+        >
+          {HERO_SLIDES.map((slide, idx) => (
+            <div
+              key={slide.src}
+              className={`absolute inset-0 w-full h-full transition-opacity duration-700 ease-out ${
+                idx === activeIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+              }`}
+              aria-hidden={idx !== activeIndex}
+            >
+              <StoreImage
+                src={slide.src}
+                alt={slide.alt}
+                className="w-full h-full object-cover object-center block"
+              />
+            </div>
+          ))}
+
+          {/* Previous / Next Controls */}
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous slide"
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-20 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/85 hover:bg-white text-light-on-surface shadow-sm backdrop-blur-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              chevron_left
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next slide"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-20 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/85 hover:bg-white text-light-on-surface shadow-sm backdrop-blur-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+              chevron_right
+            </span>
+          </button>
+
+          {/* Slide Indicators */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-black/25 backdrop-blur-xs">
+            {HERO_SLIDES.map((slide, idx) => (
+              <button
+                key={slide.alt}
+                type="button"
+                onClick={() => setActiveIndex(idx)}
+                aria-label={`Show slide ${idx + 1} of ${HERO_SLIDES.length}`}
+                aria-current={idx === activeIndex ? 'true' : undefined}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === activeIndex ? 'w-6 bg-white' : 'w-2 bg-white/60 hover:bg-white/90'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
