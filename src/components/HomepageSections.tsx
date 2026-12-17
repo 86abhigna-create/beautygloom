@@ -75,14 +75,11 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
 
   return (
     <>
-      {/* 4. Best Sellers (Asymmetric Editorial Spotlight + 3 Cards) */}
-      <section id="bestsellers" className="pt-6 pb-10 lg:pt-8 lg:pb-12 bg-light-surface">
+      {/* 4. Best Sellers */}
+      <section id="bestsellers" className="pt-2 pb-6 lg:pt-3 lg:pb-8 bg-light-surface">
         <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-            <div className="lg:col-span-3 flex flex-col gap-gutter-md lg:sticky lg:top-28">
-              <span className="inline-flex self-start items-center px-3 py-1 rounded-full bg-champagne-tint text-light-on-surface font-label text-label-md">
-                Community Favourites
-              </span>
+            <div className="lg:col-span-3 flex flex-col gap-2 lg:sticky lg:top-28">
               <h2 className="font-headline text-headline-lg text-light-on-surface text-balance">
                 Best Sellers
               </h2>
@@ -128,7 +125,7 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
           <section
             key={`home-cat-${category.id}`}
             id={`home-category-${category.id}`}
-            className="py-8 lg:py-10 bg-light-surface border-t border-light-outline-variant/40"
+            className="py-6 lg:py-8 bg-light-surface"
           >
             <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">

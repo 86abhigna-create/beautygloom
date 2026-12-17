@@ -39,10 +39,10 @@ export const Hero: React.FC = () => {
   };
 
   return (
-    <section className="bg-light-surface-container-low pt-2 pb-3 sm:pt-3 sm:pb-4">
-      <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+    <section className="bg-light-surface-container-low pt-0 pb-0">
+      <div className="w-full px-0">
         <div
-          className="w-full relative rounded-2xl overflow-hidden shadow-sm aspect-video max-h-[540px] bg-champagne-tint/30 group"
+          className="w-full relative rounded-none overflow-hidden shadow-sm h-[100vh] bg-champagne-tint/30 group"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           aria-roledescription="carousel"
