@@ -79,14 +79,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         <button
           type="button"
           onClick={onOpenAuth}
-          aria-label={user ? `Account: ${user.name}` : 'Sign In'}
+          aria-label={user ? 'Open Account' : 'Sign In'}
           className={itemClass(false)}
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
             person
           </span>
           <span className="font-label text-label-sm sm:text-label-md truncate max-w-[72px] sm:max-w-[110px]">
-            {user ? user.name.split(' ')[0] : 'Sign In'}
+            {user ? 'Account' : 'Sign In'}
           </span>
         </button>
       </div>

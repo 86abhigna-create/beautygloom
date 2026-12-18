@@ -16,14 +16,12 @@ interface NavbarProps {
   onOpenCart: () => void;
   onOpenAuth?: (mode?: 'login' | 'signup') => void;
   onOpenContact: () => void;
-  onOpenOrdersReturns?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeView,
   activeCategory,
   cartCount,
-  ordersCount = 0,
   user,
   onNavigateHome,
   onNavigateShop,
@@ -32,7 +30,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenCart,
   onOpenAuth,
   onOpenContact,
-  onOpenOrdersReturns,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -143,21 +140,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               Contact Us
             </button>
-            {user && onOpenOrdersReturns && (
-              <button
-                type="button"
-                onClick={() => handleLinkClick(onOpenOrdersReturns)}
-                className="inline-flex items-center gap-1.5 font-label text-label-md font-semibold text-light-primary hover:text-light-primary-container py-1 whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-[17px]" aria-hidden="true">
-                  local_shipping
-                </span>
-                <span>Orders &amp; Returns</span>
-              </button>
-            )}
           </nav>
 
-          {/* Right Utility Actions (Clean: Search + Shopping bag) */}
+          {/* Right Utility Actions (Search + Shopping bag) */}
           <div className="flex items-center gap-gutter-sm shrink-0">
             <button
               type="button"
@@ -289,65 +274,49 @@ export const Navbar: React.FC<NavbarProps> = ({
                     Contact Us
                   </button>
 
-                  {user && onOpenOrdersReturns && (
+                  {user && onOpenAuth && (
                     <button
                       type="button"
-                      onClick={() => handleLinkClick(onOpenOrdersReturns)}
-                      className="mt-1 flex items-center justify-between gap-2 text-left font-label text-label-lg text-light-primary font-semibold py-2.5 px-3 rounded-lg bg-blush-tint/70 border border-light-primary/20 hover:bg-blush-tint transition-colors cursor-pointer"
+                      onClick={() => handleLinkClick(() => onOpenAuth('login'))}
+                      className="mt-2 flex items-center gap-2.5 text-left py-2.5 px-3 rounded-xl bg-blush-tint/70 border border-light-primary/25 hover:bg-blush-tint transition-colors cursor-pointer"
                     >
-                      <span className="inline-flex items-center gap-2">
+                      <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary shrink-0">
                         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                          local_shipping
+                          person
                         </span>
-                        <span>Orders, Tracking &amp; Returns</span>
                       </span>
-                      {ordersCount > 0 && (
-                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-light-primary text-light-on-primary text-label-sm tabular-nums">
-                          {ordersCount}
-                        </span>
-                      )}
+                      <span className="font-label text-label-lg text-light-primary font-semibold truncate">
+                        Account
+                      </span>
                     </button>
                   )}
                 </nav>
               </div>
 
-              {onOpenAuth && (
+              {onOpenAuth && !user && (
                 <div className="pt-4 mt-4 border-t border-light-outline-variant/50">
-                  {user ? (
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => handleLinkClick(() => onOpenAuth('login'))}
-                      className="w-full inline-flex items-center justify-center gap-2 min-h-[42px] rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-4 py-2 font-label text-label-md text-light-primary hover:bg-light-surface-container-low transition-colors cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg border border-light-primary bg-light-surface-container-lowest px-3 py-2 font-label text-label-md text-light-primary hover:bg-blush-tint/50 transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                         person
                       </span>
-                      <span className="truncate">{user.name}</span>
+                      <span>Sign In</span>
                     </button>
-                  ) : (
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => handleLinkClick(() => onOpenAuth('login'))}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg border border-light-primary bg-light-surface-container-lowest px-3 py-2 font-label text-label-md text-light-primary hover:bg-blush-tint/50 transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                          person
-                        </span>
-                        <span>Sign In</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleLinkClick(() => onOpenAuth('signup'))}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg bg-light-primary text-light-on-primary px-3 py-2 font-label text-label-md hover:bg-light-primary-container transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                          person_add
-                        </span>
-                        <span>Sign Up</span>
-                      </button>
-                    </div>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => handleLinkClick(() => onOpenAuth('signup'))}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[40px] rounded-lg bg-light-primary text-light-on-primary px-3 py-2 font-label text-label-md hover:bg-light-primary-container transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        person_add
+                      </span>
+                      <span>Sign Up</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </aside>

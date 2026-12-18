@@ -10,7 +10,6 @@ import { Hero } from './components/Hero';
 import { HomepageSections } from './components/HomepageSections';
 import { InfoModal } from './components/InfoModal';
 import { Navbar } from './components/Navbar';
-import { OrdersReturnsModal } from './components/OrdersReturnsModal';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { SearchModal } from './components/SearchModal';
 import { ShopCatalogView } from './components/ShopCatalogView';
@@ -20,6 +19,7 @@ import type {
   CartItem,
   CategoryId,
   InfoModalTopic,
+  OrderCancelInfo,
   OrderRecord,
   OrderReturnInfo,
   Product,
@@ -67,7 +67,6 @@ export default function App() {
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'signup'>('login');
-  const [ordersReturnsOpen, setOrdersReturnsOpen] = useState(false);
   const [infoTopic, setInfoTopic] = useState<InfoModalTopic>(null);
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -234,7 +233,6 @@ export default function App() {
           setAuthOpen(true);
         }}
         onOpenContact={() => setInfoTopic('contact')}
-        onOpenOrdersReturns={() => setOrdersReturnsOpen(true)}
       />
 
       <main className="flex-1">
@@ -346,24 +344,17 @@ export default function App() {
         initialMode={authInitialMode}
         user={user}
         orders={orders}
+        wishlistIds={wishlist}
+        cart={cart}
         onClose={() => setAuthOpen(false)}
         onLogin={(acct) => {
           setUser(acct);
-          showToast(`Signed in as ${acct.name}`);
+          showToast('Signed in to your Account');
         }}
         onLogout={() => {
           setUser(null);
-          setOrdersReturnsOpen(false);
           showToast('Signed out');
         }}
-        onOpenOrdersReturns={() => setOrdersReturnsOpen(true)}
-      />
-
-      <OrdersReturnsModal
-        open={ordersReturnsOpen}
-        user={user}
-        orders={orders}
-        onClose={() => setOrdersReturnsOpen(false)}
         onRequestReturn={(orderId, returnInfo: OrderReturnInfo) => {
           setOrders((prev) =>
             prev.map((order) =>
@@ -378,11 +369,29 @@ export default function App() {
           );
           showToast(`Return requested for ${orderId}`);
         }}
-        onBrowseShop={() => handleNavigateShop('all', null)}
-        onOpenCart={() => {
-          setCartInitialStep('bag');
+        onCancelOrder={(orderId, cancelInfo: OrderCancelInfo) => {
+          setOrders((prev) =>
+            prev.map((order) =>
+              order.orderId === orderId
+                ? {
+                    ...order,
+                    status: 'Cancelled',
+                    cancelInfo,
+                  }
+                : order,
+            ),
+          );
+          showToast(`Cancelled products in order ${orderId}`);
+        }}
+        onToggleWishlist={handleToggleWishlist}
+        onAddToCart={handleAddToCart}
+        onUpdateCartQuantity={handleUpdateQuantity}
+        onRemoveCartItem={handleRemoveCartItem}
+        onProceedToCheckout={() => {
+          setCartInitialStep('checkout');
           setCartOpen(true);
         }}
+        onBrowseShop={() => handleNavigateShop('all', null)}
       />
 
       <InfoModal topic={infoTopic} onClose={() => setInfoTopic(null)} onToast={showToast} />

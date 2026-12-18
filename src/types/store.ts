@@ -70,6 +70,13 @@ export interface OrderReturnInfo {
   refundAmount: number;
 }
 
+export interface OrderCancelInfo {
+  cancelledAt: string;
+  reason: string;
+  cancelledItems: string[];
+  refundAmount: number;
+}
+
 export interface OrderRecord {
   orderId: string;
   createdAt: string;
@@ -95,6 +102,7 @@ export interface OrderRecord {
   trackingStep?: 1 | 2 | 3 | 4;
   estimatedDelivery?: string;
   returnInfo?: OrderReturnInfo;
+  cancelInfo?: OrderCancelInfo;
 }
 
 export interface UserAccount {
