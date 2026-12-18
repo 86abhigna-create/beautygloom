@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { PRODUCTS } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import type { Product } from '../types/store';
 import { ProductCard } from './ProductCard';
 
@@ -181,6 +181,7 @@ export const SkinTypeRoutineSection: React.FC<SkinTypeRoutineSectionProps> = ({
   onToggleWishlist,
   onSelectProduct,
 }) => {
+  const { products: PRODUCTS } = useCatalog();
   const [activeSkinId, setActiveSkinId] = useState<SkinTypeId>('oily');
 
   const activeProfile = useMemo(
@@ -192,7 +193,7 @@ export const SkinTypeRoutineSection: React.FC<SkinTypeRoutineSectionProps> = ({
     return activeProfile.productIds
       .map((id) => PRODUCTS.find((p) => p.id === id))
       .filter((p): p is Product => Boolean(p));
-  }, [activeProfile]);
+  }, [PRODUCTS, activeProfile]);
 
   return (
     <section

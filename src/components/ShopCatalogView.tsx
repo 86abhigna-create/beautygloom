@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CATEGORIES, PRODUCTS } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import type { CategoryId, Product } from '../types/store';
 import { ProductCard } from './ProductCard';
 
@@ -26,6 +26,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
   onToggleWishlist,
   onSelectProduct,
 }) => {
+  const { categories: CATEGORIES, products: PRODUCTS } = useCatalog();
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [tagFilter, setTagFilter] = useState<'bestsellers' | 'new' | null>(initialFilterTag);
 
@@ -50,7 +51,7 @@ export const ShopCatalogView: React.FC<ShopCatalogViewProps> = ({
       list.sort((a, b) => b.price - a.price);
     }
     return list;
-  }, [selectedCategory, sortBy, tagFilter]);
+  }, [PRODUCTS, selectedCategory, sortBy, tagFilter]);
 
   return (
     <section className="py-section-sm lg:py-section bg-light-surface min-h-[70vh]">

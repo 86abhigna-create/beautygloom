@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { PRODUCTS } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import type { CategoryId, Product } from '../types/store';
 import { ProductCard } from './ProductCard';
 
@@ -83,6 +83,7 @@ export const ConcernFinderSection: React.FC<ConcernFinderSectionProps> = ({
   onSelectProduct,
   onSelectCategory,
 }) => {
+  const { products: PRODUCTS } = useCatalog();
   const [activeConcernId, setActiveConcernId] = useState<SkinConcernId>('pores');
 
   const activeConcern = useMemo(
@@ -94,7 +95,7 @@ export const ConcernFinderSection: React.FC<ConcernFinderSectionProps> = ({
     return activeConcern.productIds
       .map((id) => PRODUCTS.find((p) => p.id === id))
       .filter((p): p is Product => Boolean(p));
-  }, [activeConcern]);
+  }, [PRODUCTS, activeConcern]);
 
   return (
     <section className="py-8 lg:py-12 bg-white border-y border-light-outline-variant/30">

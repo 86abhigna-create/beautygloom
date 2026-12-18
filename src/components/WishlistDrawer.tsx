@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { PRODUCTS } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import type { Product } from '../types/store';
 import { formatInr } from './ProductCard';
 import { StoreImage } from './StoreImage';
@@ -21,6 +21,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
   onMoveToBag,
   onSelectProduct,
 }) => {
+  const { products: PRODUCTS } = useCatalog();
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {

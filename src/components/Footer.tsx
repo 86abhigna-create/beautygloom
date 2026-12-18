@@ -1,5 +1,5 @@
 import React from 'react';
-import { CATEGORIES } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import type { CategoryId, InfoModalTopic } from '../types/store';
 
 interface FooterProps {
@@ -15,6 +15,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenInfoModal,
   onShareToast,
 }) => {
+  const { categories: CATEGORIES } = useCatalog();
   const handleShare = async () => {
     const shareUrl = window.location.href;
     if (navigator.clipboard) {

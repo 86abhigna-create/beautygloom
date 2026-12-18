@@ -1,8 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { PRODUCTS, PROMO_CODES } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import type { CartItem, OrderRecord, UserAccount } from '../types/store';
 import { formatInr } from './ProductCard';
 import { StoreImage } from './StoreImage';
+
+export interface CheckoutSubmission {
+  items: CartItem[];
+  promoCode?: string | null;
+  customerName: string;
+  phone: string;
+  address: string;
+  city: string;
+  pinCode: string;
+  paymentMethod: 'UPI' | 'Card' | 'COD';
+}
 
 interface CartDrawerProps {
   open: boolean;
@@ -13,7 +24,7 @@ interface CartDrawerProps {
   onUpdateQuantity: (productId: string, variantLabel: string, delta: number) => void;
   onRemoveItem: (productId: string, variantLabel: string) => void;
   onClearCart: () => void;
-  onOrderPlaced: (order: OrderRecord) => void;
+  onPlaceOrder: (payload: CheckoutSubmission) => Promise<OrderRecord>;
   onBrowseShop: () => void;
 }
 
@@ -29,9 +40,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
-  onOrderPlaced,
+  onPlaceOrder,
   onBrowseShop,
 }) => {
+  const { products: PRODUCTS, promoCodes: PROMO_CODES } = useCatalog();
   const [step, setStep] = useState<'bag' | 'checkout' | 'confirmed'>(initialStep);
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
@@ -40,6 +52,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   useEffect(() => {
     if (open) {
       setStep(initialStep);
+      setCheckoutError(null);
     }
   }, [open, initialStep]);
 
@@ -51,6 +64,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [pinCode, setPinCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Card' | 'COD'>('UPI');
   const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
+  const [placingOrder, setPlacingOrder] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   useEffect(() => {
     if (user) {
@@ -83,7 +98,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null);
-  }, [items]);
+  }, [PRODUCTS, items]);
 
   const subtotal = resolvedItems.reduce((sum, item) => sum + item.lineTotal, 0);
   const promoMeta = appliedPromo ? PROMO_CODES[appliedPromo] : null;
@@ -106,50 +121,38 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   };
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (resolvedItems.length === 0) return;
+    if (resolvedItems.length === 0 || placingOrder) return;
 
-    const orderId = `BLM-${Math.floor(100000 + Math.random() * 900000)}`;
-    const etaDate = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-    const record: OrderRecord = {
-      orderId,
-      createdAt: new Date().toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      }),
-      items: resolvedItems.map((i) => ({
-        name: i.product.name,
-        variantLabel: i.variantLabel,
-        quantity: i.quantity,
-        price: i.unitPrice,
-        image: i.product.image,
-      })),
-      subtotal,
-      discount,
-      shipping,
-      total: grandTotal,
-      paymentMethod,
-      customerName: customerName.trim(),
-      phone: phone.trim(),
-      address: address.trim(),
-      pinCode: pinCode.trim(),
-      city: city.trim(),
-      status: 'Confirmed — Preparing Ritual Parcel',
-      trackingNumber: `TRK-${orderId}`,
-      trackingStep: 2,
-      estimatedDelivery: etaDate,
-    };
+    setCheckoutError(null);
+    setPlacingOrder(true);
+    try {
+      const record = await onPlaceOrder({
+        items: resolvedItems.map((i) => ({
+          productId: i.productId,
+          variantLabel: i.variantLabel,
+          quantity: i.quantity,
+        })),
+        promoCode: appliedPromo,
+        customerName: customerName.trim(),
+        phone: phone.trim(),
+        address: address.trim(),
+        city: city.trim(),
+        pinCode: pinCode.trim(),
+        paymentMethod,
+      });
 
-    setLastOrder(record);
-    onOrderPlaced(record);
-    onClearCart();
-    setStep('confirmed');
+      setLastOrder(record);
+      onClearCart();
+      setStep('confirmed');
+    } catch (err) {
+      setCheckoutError(
+        err instanceof Error ? err.message : 'Unable to confirm order. Please try again.',
+      );
+    } finally {
+      setPlacingOrder(false);
+    }
   };
 
   const handleClose = () => {
@@ -545,6 +548,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             </div>
 
+            {step === 'checkout' && checkoutError && (
+              <p
+                role="alert"
+                className="rounded-lg bg-light-error-container/40 border border-light-error/30 px-3 py-2 font-body text-body-sm text-light-error"
+              >
+                {checkoutError}
+              </p>
+            )}
+
             {step === 'bag' ? (
               <button
                 type="button"
@@ -557,9 +569,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <button
                 type="submit"
                 form="checkout-form"
-                className="w-full rounded-full bg-light-primary text-light-on-primary py-3 font-label text-label-lg hover:bg-light-primary-container transition-colors cursor-pointer"
+                disabled={placingOrder}
+                className="w-full rounded-full bg-light-primary text-light-on-primary py-3 font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60 transition-colors cursor-pointer"
               >
-                Confirm Order · {formatInr(grandTotal)}
+                {placingOrder ? 'Confirming Order...' : `Confirm Order · ${formatInr(grandTotal)}`}
               </button>
             )}
           </div>

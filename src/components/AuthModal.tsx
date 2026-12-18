@@ -1,15 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { PRODUCTS } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import type {
   CartItem,
-  OrderCancelInfo,
   OrderRecord,
-  OrderReturnInfo,
   Product,
   UserAccount,
 } from '../types/store';
 import { formatInr } from './ProductCard';
 import { StoreImage } from './StoreImage';
+
+export interface AuthSubmitPayload {
+  mode: 'login' | 'signup';
+  name?: string;
+  email: string;
+  password: string;
+  phone?: string;
+}
 
 interface AuthModalProps {
   open: boolean;
@@ -19,10 +25,16 @@ interface AuthModalProps {
   wishlistIds: string[];
   cart: CartItem[];
   onClose: () => void;
-  onLogin: (user: UserAccount) => void;
+  onLogin: (payload: AuthSubmitPayload) => Promise<void>;
   onLogout: () => void;
-  onRequestReturn: (orderId: string, returnInfo: OrderReturnInfo) => void;
-  onCancelOrder: (orderId: string, cancelInfo: OrderCancelInfo) => void;
+  onRequestReturn: (
+    orderId: string,
+    returnInfo: { reason: string; comments?: string; returnedItems: string[] },
+  ) => Promise<void>;
+  onCancelOrder: (
+    orderId: string,
+    cancelInfo: { reason: string; cancelledItems: string[] },
+  ) => Promise<void>;
   onToggleWishlist: (productId: string) => void;
   onAddToCart: (product: Product, variantLabel?: string, quantity?: number) => void;
   onUpdateCartQuantity: (productId: string, variantLabel: string, delta: number) => void;
@@ -93,10 +105,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onProceedToCheckout,
   onBrowseShop,
 }) => {
+  const { products: PRODUCTS } = useCatalog();
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
 
   const [activeTab, setActiveTab] = useState<AccountTab>('orders');
   const [selectedOrderId, setSelectedOrderId] = useState<string>('');
@@ -104,10 +121,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [returnReason, setReturnReason] = useState<string>(RETURN_REASONS[0]);
   const [returnComments, setReturnComments] = useState<string>('');
   const [cancelReason, setCancelReason] = useState<string>(CANCEL_REASONS[0]);
+  const [actionSubmitting, setActionSubmitting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setMode(initialMode);
+      setAuthError(null);
+      setActionError(null);
       if (orders.length > 0) {
         const firstOrder = orders[0];
         setSelectedOrderId(firstOrder.orderId);
@@ -127,7 +148,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const wishlistProducts = useMemo(
     () => PRODUCTS.filter((p) => wishlistIds.includes(p.id)),
-    [wishlistIds],
+    [PRODUCTS, wishlistIds],
   );
 
   const resolvedCartItems = useMemo(() => {
@@ -144,7 +165,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         };
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
-  }, [cart]);
+  }, [PRODUCTS, cart]);
 
   const bagSubtotal = resolvedCartItems.reduce(
     (sum, item) => sum + item.unitPrice * item.quantity,
@@ -157,23 +178,35 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const activeOrder =
     orders.find((o) => o.orderId === selectedOrderId) ?? (orders.length > 0 ? orders[0] : null);
 
-  const handleSubmitAuth = (e: React.FormEvent) => {
+  const handleSubmitAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    onLogin({
-      name: mode === 'signup' && name.trim() ? name.trim() : email.split('@')[0],
-      email: email.trim(),
-      phone: phone.trim() || undefined,
-    });
-    setName('');
-    setEmail('');
-    setPhone('');
+    if (!email.trim() || !password) return;
+    setAuthError(null);
+    setAuthSubmitting(true);
+    try {
+      await onLogin({
+        mode,
+        name: mode === 'signup' ? name.trim() : undefined,
+        email: email.trim(),
+        password,
+        phone: mode === 'signup' && phone.trim() ? phone.trim() : undefined,
+      });
+      setName('');
+      setEmail('');
+      setPassword('');
+      setPhone('');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Unable to sign in right now.');
+    } finally {
+      setAuthSubmitting(false);
+    }
   };
 
   const handleSelectOrder = (order: OrderRecord, targetTab?: AccountTab) => {
     setSelectedOrderId(order.orderId);
     setSelectedItemNames(order.items.map((item) => item.name));
     setReturnComments('');
+    setActionError(null);
     if (targetTab) {
       setActiveTab(targetTab);
     }
@@ -185,7 +218,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     );
   };
 
-  const handleSubmitReturn = (e: React.FormEvent) => {
+  const handleSubmitReturn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (
       !activeOrder ||
@@ -196,26 +229,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    const refundAmount = activeOrder.items
-      .filter((item) => selectedItemNames.includes(item.name))
-      .reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-    onRequestReturn(activeOrder.orderId, {
-      requestedAt: new Date().toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      }),
-      reason: returnReason,
-      comments: returnComments.trim() || undefined,
-      returnedItems: selectedItemNames,
-      status: 'Pickup Scheduled',
-      refundAmount: refundAmount > 0 ? refundAmount : activeOrder.total,
-    });
-    setReturnComments('');
+    setActionError(null);
+    setActionSubmitting(true);
+    try {
+      await onRequestReturn(activeOrder.orderId, {
+        reason: returnReason,
+        comments: returnComments.trim() || undefined,
+        returnedItems: selectedItemNames,
+      });
+      setReturnComments('');
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to submit return request.');
+    } finally {
+      setActionSubmitting(false);
+    }
   };
 
-  const handleSubmitCancel = (e: React.FormEvent) => {
+  const handleSubmitCancel = async (e: React.FormEvent) => {
     e.preventDefault();
     if (
       !activeOrder ||
@@ -226,20 +256,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    const refundAmount = activeOrder.items
-      .filter((item) => selectedItemNames.includes(item.name))
-      .reduce((sum, item) => sum + item.price * item.quantity, 0);
-
-    onCancelOrder(activeOrder.orderId, {
-      cancelledAt: new Date().toLocaleDateString('en-IN', {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      }),
-      reason: cancelReason,
-      cancelledItems: selectedItemNames,
-      refundAmount: refundAmount > 0 ? refundAmount : activeOrder.total,
-    });
+    setActionError(null);
+    setActionSubmitting(true);
+    try {
+      await onCancelOrder(activeOrder.orderId, {
+        reason: cancelReason,
+        cancelledItems: selectedItemNames,
+      });
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Unable to cancel order products.');
+    } finally {
+      setActionSubmitting(false);
+    }
   };
 
   const handleBuyItemAgain = (itemName: string, variantLabel: string) => {
@@ -899,12 +927,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           />
                         </div>
 
+                        {actionError && (
+                          <p className="rounded-lg bg-light-error-container/40 px-3 py-2 font-body text-body-sm text-light-error">
+                            {actionError}
+                          </p>
+                        )}
+
                         <button
                           type="submit"
-                          disabled={selectedItemNames.length === 0}
+                          disabled={selectedItemNames.length === 0 || actionSubmitting}
                           className="w-full rounded-full bg-light-primary text-light-on-primary py-3 font-label text-label-lg font-semibold hover:bg-light-primary-container disabled:opacity-50 transition-colors cursor-pointer"
                         >
-                          Submit Return Request
+                          {actionSubmitting ? 'Submitting Return...' : 'Submit Return Request'}
                         </button>
                       </form>
                     )}
@@ -1070,12 +1104,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           </select>
                         </div>
 
+                        {actionError && (
+                          <p className="rounded-lg bg-light-error-container/40 px-3 py-2 font-body text-body-sm text-light-error">
+                            {actionError}
+                          </p>
+                        )}
+
                         <button
                           type="submit"
-                          disabled={selectedItemNames.length === 0}
+                          disabled={selectedItemNames.length === 0 || actionSubmitting}
                           className="w-full rounded-full bg-light-error text-white py-3 font-label text-label-lg font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer"
                         >
-                          Confirm Product Cancellation
+                          {actionSubmitting ? 'Cancelling...' : 'Confirm Product Cancellation'}
                         </button>
                       </form>
                     )}
@@ -1287,7 +1327,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-light-surface-container-low mb-gutter-md">
               <button
                 type="button"
-                onClick={() => setMode('login')}
+                onClick={() => {
+                  setMode('login');
+                  setAuthError(null);
+                }}
                 className={`rounded-full py-2 font-label text-label-md transition-colors cursor-pointer ${
                   mode === 'login'
                     ? 'bg-light-surface-container-lowest text-light-on-surface shadow-sm'
@@ -1298,7 +1341,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setMode('signup')}
+                onClick={() => {
+                  setMode('signup');
+                  setAuthError(null);
+                }}
                 className={`rounded-full py-2 font-label text-label-md transition-colors cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-light-surface-container-lowest text-light-on-surface shadow-sm'
@@ -1342,6 +1388,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 />
               </div>
 
+              <div className="flex flex-col gap-1">
+                <label htmlFor="auth-password" className="font-label text-label-md text-light-on-surface">
+                  Password
+                </label>
+                <div className="relative flex items-center">
+                  <input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={mode === 'signup' ? 'Create a password (min 6 chars)' : 'Enter your password'}
+                    className="w-full rounded-lg border border-light-outline-variant bg-light-surface-container-lowest pl-3.5 pr-11 py-2.5 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 inline-flex items-center justify-center w-8 h-8 text-light-on-surface-variant hover:text-light-primary cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
+                      {showPassword ? 'visibility_off' : 'visibility'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               {mode === 'signup' && (
                 <div className="flex flex-col gap-1">
                   <label htmlFor="auth-phone" className="font-label text-label-md text-light-on-surface">
@@ -1358,11 +1432,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               )}
 
+              {authError && (
+                <p
+                  role="alert"
+                  className="rounded-lg bg-light-error-container/40 border border-light-error/30 px-3.5 py-2.5 font-body text-body-sm text-light-error"
+                >
+                  {authError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="mt-1 w-full rounded-full bg-light-primary text-light-on-primary py-3 font-label text-label-lg hover:bg-light-primary-container transition-colors cursor-pointer"
+                disabled={authSubmitting}
+                className="mt-1 w-full rounded-full bg-light-primary text-light-on-primary py-3 font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60 transition-colors cursor-pointer"
               >
-                {mode === 'login' ? 'Sign In to Beauty Bloom' : 'Create Beauty Bloom Account'}
+                {authSubmitting
+                  ? mode === 'login'
+                    ? 'Signing In...'
+                    : 'Creating Account...'
+                  : mode === 'login'
+                    ? 'Sign In to Beauty Bloom'
+                    : 'Create Beauty Bloom Account'}
               </button>
             </form>
           </div>

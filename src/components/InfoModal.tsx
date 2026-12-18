@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { FAQS } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
+import { submitContactMessage } from '../lib/api';
 import type { InfoModalTopic } from '../types/store';
 
 interface InfoModalProps {
@@ -43,14 +44,18 @@ const POLICY_COPY: Record<
 };
 
 export const InfoModal: React.FC<InfoModalProps> = ({ topic, onClose, onToast }) => {
+  const { faqs: FAQS } = useCatalog();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [contactName, setContactName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [contactMessage, setContactMessage] = useState('');
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [contactError, setContactError] = useState<string | null>(null);
 
   useEffect(() => {
     setSent(false);
+    setContactError(null);
   }, [topic]);
 
   useEffect(() => {
@@ -64,13 +69,27 @@ export const InfoModal: React.FC<InfoModalProps> = ({ topic, onClose, onToast })
 
   if (!topic) return null;
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSent(true);
-    onToast('Message sent to Beauty Bloom Skincare Concierge');
-    setContactName('');
-    setContactEmail('');
-    setContactMessage('');
+    if (sending) return;
+    setContactError(null);
+    setSending(true);
+    try {
+      await submitContactMessage({
+        name: contactName.trim(),
+        email: contactEmail.trim(),
+        message: contactMessage.trim(),
+      });
+      setSent(true);
+      onToast('Message sent to Beauty Bloom Skincare Concierge');
+      setContactName('');
+      setContactEmail('');
+      setContactMessage('');
+    } catch (err) {
+      setContactError(err instanceof Error ? err.message : 'Unable to send message right now.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -171,11 +190,15 @@ export const InfoModal: React.FC<InfoModalProps> = ({ topic, onClose, onToast })
                     placeholder="Ask about your skin routine, shade matching, or an order..."
                     className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-primary"
                   />
+                  {contactError && (
+                    <p className="font-body text-body-sm text-light-error">{contactError}</p>
+                  )}
                   <button
                     type="submit"
-                    className="mt-1 rounded-full bg-light-primary text-light-on-primary py-2.5 font-label text-label-lg hover:bg-light-primary-container transition-colors cursor-pointer"
+                    disabled={sending}
+                    className="mt-1 rounded-full bg-light-primary text-light-on-primary py-2.5 font-label text-label-lg hover:bg-light-primary-container disabled:opacity-60 transition-colors cursor-pointer"
                   >
-                    Send Message
+                    {sending ? 'Sending...' : 'Send Message'}
                   </button>
                 </form>
               )}

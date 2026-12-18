@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { CATEGORIES, CUSTOMER_REVIEWS, FAQS, PRODUCTS } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
+import { subscribeNewsletter } from '../lib/api';
 import type { CategoryId, Product } from '../types/store';
 import { ProductCard, formatInr } from './ProductCard';
 import { SkinTypeRoutineSection } from './SkinTypeRoutineSection';
@@ -59,20 +60,37 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
   onBrowseBestSellers,
   onNewsletterSubscribed,
 }) => {
+  const {
+    categories: CATEGORIES,
+    products: PRODUCTS,
+    reviews: CUSTOMER_REVIEWS,
+    faqs: FAQS,
+  } = useCatalog();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
   const [faqQuery, setFaqQuery] = useState('');
 
   const bestsellerProducts = PRODUCTS.filter((p) => p.bestseller);
   const newArrivals = PRODUCTS.filter((p) => p.newArrival);
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = email.trim();
-    if (!trimmed) return;
-    setSubscribed(true);
-    onNewsletterSubscribed(trimmed);
-    setEmail('');
+    if (!trimmed || subscribing) return;
+    setNewsletterError(null);
+    setSubscribing(true);
+    try {
+      await subscribeNewsletter(trimmed);
+      setSubscribed(true);
+      onNewsletterSubscribed(trimmed);
+      setEmail('');
+    } catch (err) {
+      setNewsletterError(err instanceof Error ? err.message : 'Unable to subscribe right now.');
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
@@ -509,11 +527,17 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
             />
             <button
               type="submit"
-              className="inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-3 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container whitespace-nowrap cursor-pointer"
+              disabled={subscribing}
+              className="inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-3 font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container disabled:opacity-60 whitespace-nowrap cursor-pointer"
             >
-              <span>Subscribe</span>
+              <span>{subscribing ? 'Subscribing...' : 'Subscribe'}</span>
             </button>
           </form>
+          {newsletterError && (
+            <p className="font-label text-label-md text-light-error" role="alert">
+              {newsletterError}
+            </p>
+          )}
           {subscribed && (
             <p className="font-label text-label-md text-light-tertiary" role="status">
               Thank you for subscribing to Beauty Bloom. Use code{' '}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AuthModal } from './components/AuthModal';
+import { AuthModal, type AuthSubmitPayload } from './components/AuthModal';
 import { BottomNav } from './components/BottomNav';
-import { CartDrawer } from './components/CartDrawer';
+import { CartDrawer, type CheckoutSubmission } from './components/CartDrawer';
 import { CategoryGrid } from './components/CategoryGrid';
 import { ConcernFinderSection } from './components/ConcernFinderSection';
 import { DailyRitualSection } from './components/DailyRitualSection';
@@ -14,14 +14,21 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { SearchModal } from './components/SearchModal';
 import { ShopCatalogView } from './components/ShopCatalogView';
 import { WishlistDrawer } from './components/WishlistDrawer';
-import { PRODUCTS } from './data/catalog';
+import {
+  cancelOrderItems,
+  getAuthToken,
+  loginAccount,
+  placeOrderRequest,
+  requestOrderReturn,
+  saveAccountState,
+  setAuthToken,
+  signupAccount,
+} from './lib/api';
 import type {
   CartItem,
   CategoryId,
   InfoModalTopic,
-  OrderCancelInfo,
   OrderRecord,
-  OrderReturnInfo,
   Product,
   UserAccount,
 } from './types/store';
@@ -29,8 +36,6 @@ import type {
 const STORAGE_KEYS = {
   cart: 'skinora_cart_v1',
   wishlist: 'skinora_wishlist_v1',
-  user: 'skinora_user_v1',
-  orders: 'skinora_orders_v1',
 };
 
 const INITIAL_CART: CartItem[] = [
@@ -57,8 +62,8 @@ export default function App() {
   const [wishlist, setWishlist] = useState<string[]>(() =>
     readStorage(STORAGE_KEYS.wishlist, INITIAL_WISHLIST),
   );
-  const [user, setUser] = useState<UserAccount | null>(() => readStorage(STORAGE_KEYS.user, null));
-  const [orders, setOrders] = useState<OrderRecord[]>(() => readStorage(STORAGE_KEYS.orders, []));
+  const [user, setUser] = useState<UserAccount | null>(null);
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -72,37 +77,34 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
-    } catch {
-      // Ignore storage quota errors
+    if (!user) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+      } catch {
+        // Ignore storage quota errors
+      }
     }
-  }, [cart]);
+  }, [cart, user]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
-    } catch {
-      // Ignore
+    if (!user) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
+      } catch {
+        // Ignore
+      }
     }
-  }, [wishlist]);
+  }, [wishlist, user]);
 
   useEffect(() => {
-    try {
-      if (user) localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(user));
-      else localStorage.removeItem(STORAGE_KEYS.user);
-    } catch {
-      // Ignore
-    }
-  }, [user]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
-    } catch {
-      // Ignore
-    }
-  }, [orders]);
+    if (!user || !getAuthToken()) return;
+    const timer = window.setTimeout(() => {
+      void saveAccountState({ cart, wishlist }).catch(() => {
+        // Ignore transient background sync errors
+      });
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [cart, wishlist, user]);
 
   useEffect(() => {
     if (!toastMsg) return;
@@ -323,9 +325,13 @@ export default function App() {
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveCartItem}
         onClearCart={() => setCart([])}
-        onOrderPlaced={(order) => {
-          setOrders((prev) => [order, ...prev]);
+        onPlaceOrder={async (payload: CheckoutSubmission) => {
+          const { order } = await placeOrderRequest(payload);
+          if (user) {
+            setOrders((prev) => [order, ...prev]);
+          }
           showToast(`Order ${order.orderId} confirmed!`);
+          return order;
         }}
         onBrowseShop={() => handleNavigateShop('all', null)}
       />
@@ -347,40 +353,45 @@ export default function App() {
         wishlistIds={wishlist}
         cart={cart}
         onClose={() => setAuthOpen(false)}
-        onLogin={(acct) => {
-          setUser(acct);
+        onLogin={async (payload: AuthSubmitPayload) => {
+          const session =
+            payload.mode === 'signup'
+              ? await signupAccount({
+                  name: payload.name ?? '',
+                  email: payload.email,
+                  password: payload.password,
+                  phone: payload.phone,
+                  cart,
+                  wishlist,
+                })
+              : await loginAccount({
+                  email: payload.email,
+                  password: payload.password,
+                });
+
+          setAuthToken(session.token);
+          setUser(session.user);
+          setCart(session.cart);
+          setWishlist(session.wishlist);
+          setOrders(session.orders);
           showToast('Signed in to your Account');
         }}
         onLogout={() => {
+          setAuthToken(null);
           setUser(null);
+          setOrders([]);
+          setCart(readStorage(STORAGE_KEYS.cart, INITIAL_CART));
+          setWishlist(readStorage(STORAGE_KEYS.wishlist, INITIAL_WISHLIST));
           showToast('Signed out');
         }}
-        onRequestReturn={(orderId, returnInfo: OrderReturnInfo) => {
-          setOrders((prev) =>
-            prev.map((order) =>
-              order.orderId === orderId
-                ? {
-                    ...order,
-                    status: `Return Requested — ${returnInfo.status}`,
-                    returnInfo,
-                  }
-                : order,
-            ),
-          );
+        onRequestReturn={async (orderId, returnPayload) => {
+          const { order } = await requestOrderReturn(orderId, returnPayload);
+          setOrders((prev) => prev.map((item) => (item.orderId === orderId ? order : item)));
           showToast(`Return requested for ${orderId}`);
         }}
-        onCancelOrder={(orderId, cancelInfo: OrderCancelInfo) => {
-          setOrders((prev) =>
-            prev.map((order) =>
-              order.orderId === orderId
-                ? {
-                    ...order,
-                    status: 'Cancelled',
-                    cancelInfo,
-                  }
-                : order,
-            ),
-          );
+        onCancelOrder={async (orderId, cancelPayload) => {
+          const { order } = await cancelOrderItems(orderId, cancelPayload);
+          setOrders((prev) => prev.map((item) => (item.orderId === orderId ? order : item)));
           showToast(`Cancelled products in order ${orderId}`);
         }}
         onToggleWishlist={handleToggleWishlist}

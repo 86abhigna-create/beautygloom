@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, PRODUCTS } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import type { CategoryId, Product } from '../types/store';
 import { formatInr } from './ProductCard';
 import { StoreImage } from './StoreImage';
@@ -19,6 +19,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onAddToCart,
   onSelectCategory,
 }) => {
+  const { categories: CATEGORIES, products: PRODUCTS } = useCatalog();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -50,7 +51,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         p.shortDescription.toLowerCase().includes(q) ||
         p.keyActives.some((a) => a.name.toLowerCase().includes(q)),
     );
-  }, [query]);
+  }, [PRODUCTS, query]);
 
   if (!open) return null;
 

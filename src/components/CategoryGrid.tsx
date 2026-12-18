@@ -1,5 +1,5 @@
 import React from 'react';
-import { CATEGORIES } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
 import type { CategoryId } from '../types/store';
 import { StoreImage } from './StoreImage';
 
@@ -8,6 +8,7 @@ interface CategoryGridProps {
 }
 
 export const CategoryGrid: React.FC<CategoryGridProps> = ({ onSelectCategory }) => {
+  const { categories: CATEGORIES } = useCatalog();
   return (
     <section id="categories" className="py-4 lg:py-6 bg-light-surface">
       <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">

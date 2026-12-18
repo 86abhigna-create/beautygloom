@@ -1,0 +1,946 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import {
+  createHmac,
+  randomBytes,
+  randomUUID,
+  scrypt as scryptCallback,
+  timingSafeEqual,
+} from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import {
+  CATEGORIES as DEFAULT_CATEGORIES,
+  CUSTOMER_REVIEWS as DEFAULT_REVIEWS,
+  FAQS as DEFAULT_FAQS,
+  PRODUCTS as DEFAULT_PRODUCTS,
+  PROMO_CODES as DEFAULT_PROMO_CODES,
+} from '../src/data/catalog.ts';
+import type {
+  CartItem,
+  CategoryId,
+  CategoryItem,
+  CustomerReview,
+  OrderCancelInfo,
+  OrderRecord,
+  OrderReturnInfo,
+  Product,
+  UserAccount,
+} from '../src/types/store.ts';
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+export interface PromoCodeMeta {
+  discountPercent: number;
+  label: string;
+}
+
+export interface CatalogPayload {
+  categories: CategoryItem[];
+  products: Product[];
+  reviews: CustomerReview[];
+  faqs: FaqItem[];
+  promoCodes: Record<string, PromoCodeMeta>;
+}
+
+const scrypt = promisify(scryptCallback);
+
+export interface StoredUserRecord {
+  id: string;
+  email: string;
+  name: string;
+  phone?: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
+export interface StoredOrderRecord extends OrderRecord {
+  userId?: string | null;
+  customerEmail?: string | null;
+  createdAtIso: string;
+}
+
+export interface UserStatePayload {
+  cart: CartItem[];
+  wishlist: string[];
+}
+
+export interface ContactSubmission {
+  name: string;
+  email: string;
+  message: string;
+}
+
+interface LocalStoreData {
+  users: StoredUserRecord[];
+  userStates: Record<string, UserStatePayload>;
+  orders: StoredOrderRecord[];
+  contactMessages: Array<ContactSubmission & { id: string; createdAt: string }>;
+  newsletterSubscribers: Array<{ email: string; createdAt: string }>;
+}
+
+const LOCAL_STORE_DIR = path.resolve(process.cwd(), '.data');
+const LOCAL_STORE_FILE = path.join(LOCAL_STORE_DIR, 'store.json');
+
+let supabaseClient: SupabaseClient | null = null;
+let ephemeralSessionSecret: Buffer | null = null;
+
+function getSessionSecret(): Buffer {
+  const configured = process.env.SESSION_SECRET?.trim();
+  if (configured) {
+    return Buffer.from(configured, 'utf8');
+  }
+  if (!ephemeralSessionSecret) {
+    ephemeralSessionSecret = randomBytes(32);
+  }
+  return ephemeralSessionSecret;
+}
+
+let loggedSupabaseWarning = false;
+
+function normalizeSupabaseUrl(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim().replace(/^['"]|['"]$/g, '');
+  if (!trimmed || /^(my_|your_|placeholder|https?:\/\/example)/i.test(trimmed)) {
+    return null;
+  }
+
+  const dashboardMatch = trimmed.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+  if (dashboardMatch?.[1]) {
+    return `https://${dashboardMatch[1]}.supabase.co`;
+  }
+
+  const dbHostMatch = trimmed.match(/db\.([a-z0-9]+)\.supabase\.co/i);
+  if (dbHostMatch?.[1]) {
+    return `https://${dbHostMatch[1]}.supabase.co`;
+  }
+
+  let candidate = trimmed;
+  if (/^[a-z0-9]{10,40}$/i.test(candidate)) {
+    candidate = `https://${candidate}.supabase.co`;
+  } else if (!/^https?:\/\//i.test(candidate) && candidate.includes('.')) {
+    candidate = `https://${candidate}`;
+  }
+
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+
+function getSupabase(): SupabaseClient | null {
+  const rawUrl = (
+    process.env.SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    ''
+  ).trim();
+
+  const candidates = [
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
+    process.env.SUPABASE_SECRET_KEY,
+    process.env.SUPABASE_KEY,
+    process.env.SUPABASE_ANON_KEY,
+  ]
+    .map((k) => (k ? k.trim().replace(/^['"]|['"]$/g, '') : ''))
+    .filter((k): k is string => Boolean(k) && !/^(my_|your_|placeholder)/i.test(k));
+
+  // Prefer service_role or secret key (sb_secret_ or eyJ) over publishable key
+  const rawKey =
+    candidates.find((k) => k.startsWith('sb_secret_') || k.startsWith('eyJ')) ||
+    candidates[0] ||
+    '';
+
+  if (!rawUrl || !rawKey) {
+    return null;
+  }
+
+  const validUrl = normalizeSupabaseUrl(rawUrl);
+  if (!validUrl) {
+    if (!loggedSupabaseWarning) {
+      loggedSupabaseWarning = true;
+      console.warn('Supabase URL secret is not a valid project URL; using local server storage.');
+    }
+    return null;
+  }
+
+  if (!supabaseClient) {
+    try {
+      supabaseClient = createClient(validUrl, rawKey, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+        },
+      });
+    } catch {
+      return null;
+    }
+  }
+  return supabaseClient;
+}
+
+export async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16).toString('hex');
+  const derived = (await scrypt(password, salt, 64)) as Buffer;
+  return `${salt}:${derived.toString('hex')}`;
+}
+
+export async function verifyPassword(password: string, storedHash: string): Promise<boolean> {
+  const parts = storedHash.split(':');
+  if (parts.length !== 2) return false;
+  const [salt, expectedHex] = parts;
+  if (!salt || !expectedHex) return false;
+
+  const expected = Buffer.from(expectedHex, 'hex');
+  const derived = (await scrypt(password, salt, 64)) as Buffer;
+  if (expected.length !== derived.length) return false;
+  return timingSafeEqual(expected, derived);
+}
+
+export function createSessionToken(user: { id: string; email: string }): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: user.id,
+      email: user.email,
+      exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    }),
+  ).toString('base64url');
+  const sig = createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function verifySessionToken(token: string): { userId: string; email: string } | null {
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payload, providedSig] = parts;
+  if (!payload || !providedSig) return null;
+
+  const expectedSig = createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
+  const a = Buffer.from(providedSig, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      sub?: unknown;
+      email?: unknown;
+      exp?: unknown;
+    };
+    if (
+      typeof decoded.sub !== 'string' ||
+      typeof decoded.email !== 'string' ||
+      typeof decoded.exp !== 'number' ||
+      decoded.exp < Date.now()
+    ) {
+      return null;
+    }
+    return { userId: decoded.sub, email: decoded.email };
+  } catch {
+    return null;
+  }
+}
+
+async function readLocalStore(): Promise<LocalStoreData> {
+  try {
+    const raw = await fs.readFile(LOCAL_STORE_FILE, 'utf8');
+    const parsed = JSON.parse(raw) as Partial<LocalStoreData>;
+    return {
+      users: Array.isArray(parsed.users) ? parsed.users : [],
+      userStates: parsed.userStates && typeof parsed.userStates === 'object' ? parsed.userStates : {},
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      contactMessages: Array.isArray(parsed.contactMessages) ? parsed.contactMessages : [],
+      newsletterSubscribers: Array.isArray(parsed.newsletterSubscribers)
+        ? parsed.newsletterSubscribers
+        : [],
+    };
+  } catch {
+    return {
+      users: [],
+      userStates: {},
+      orders: [],
+      contactMessages: [],
+      newsletterSubscribers: [],
+    };
+  }
+}
+
+async function writeLocalStore(data: LocalStoreData): Promise<void> {
+  await fs.mkdir(LOCAL_STORE_DIR, { recursive: true });
+  await fs.writeFile(LOCAL_STORE_FILE, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function mapSupabaseOrder(row: Record<string, unknown>): StoredOrderRecord {
+  return {
+    orderId: String(row.order_id),
+    userId: typeof row.user_id === 'string' ? row.user_id : null,
+    customerEmail: typeof row.customer_email === 'string' ? row.customer_email : null,
+    createdAt: String(row.created_at_label),
+    createdAtIso: String(row.created_at ?? new Date().toISOString()),
+    items: Array.isArray(row.items) ? (row.items as OrderRecord['items']) : [],
+    subtotal: Number(row.subtotal ?? 0),
+    discount: Number(row.discount ?? 0),
+    shipping: Number(row.shipping ?? 0),
+    total: Number(row.total ?? 0),
+    paymentMethod: (row.payment_method as OrderRecord['paymentMethod']) ?? 'UPI',
+    customerName: String(row.customer_name ?? ''),
+    phone: String(row.phone ?? ''),
+    address: String(row.address ?? ''),
+    pinCode: String(row.pin_code ?? ''),
+    city: String(row.city ?? ''),
+    status: String(row.status ?? ''),
+    trackingNumber: String(row.tracking_number ?? ''),
+    trackingStep: (Number(row.tracking_step ?? 2) as 1 | 2 | 3 | 4),
+    estimatedDelivery: String(row.estimated_delivery ?? ''),
+    returnInfo: (row.return_info as OrderReturnInfo | null) ?? undefined,
+    cancelInfo: (row.cancel_info as OrderCancelInfo | null) ?? undefined,
+  };
+}
+
+export function toPublicUser(user: StoredUserRecord): UserAccount {
+  return {
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+  };
+}
+
+export function toPublicOrder(order: StoredOrderRecord): OrderRecord {
+  const { userId: _uid, customerEmail: _email, createdAtIso: _iso, ...publicOrder } = order;
+  return publicOrder;
+}
+
+export async function findUserByEmail(email: string): Promise<StoredUserRecord | null> {
+  const normalized = email.trim().toLowerCase();
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('bb_users')
+      .select('id, email, name, phone, password_hash, created_at')
+      .eq('email', normalized)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Supabase findUserByEmail error:', error);
+      throw new Error('Unable to access user records. Please try again.');
+    }
+    if (!data) return null;
+    return {
+      id: data.id,
+      email: data.email,
+      name: data.name,
+      phone: data.phone ?? undefined,
+      passwordHash: data.password_hash,
+      createdAt: data.created_at,
+    };
+  }
+
+  const store = await readLocalStore();
+  return store.users.find((u) => u.email.toLowerCase() === normalized) ?? null;
+}
+
+export async function findUserById(userId: string): Promise<StoredUserRecord | null> {
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('bb_users')
+      .select('id, email, name, phone, password_hash, created_at')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Supabase findUserById error:', error);
+      throw new Error('Unable to verify account session. Please try again.');
+    }
+    if (!data) return null;
+    return {
+      id: data.id,
+      email: data.email,
+      name: data.name,
+      phone: data.phone ?? undefined,
+      passwordHash: data.password_hash,
+      createdAt: data.created_at,
+    };
+  }
+
+  const store = await readLocalStore();
+  return store.users.find((u) => u.id === userId) ?? null;
+}
+
+export async function createUser(input: {
+  email: string;
+  name: string;
+  phone?: string;
+  passwordHash: string;
+  initialState?: UserStatePayload;
+}): Promise<StoredUserRecord> {
+  const normalized = input.email.trim().toLowerCase();
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('bb_users')
+      .insert({
+        email: normalized,
+        name: input.name.trim(),
+        phone: input.phone?.trim() || null,
+        password_hash: input.passwordHash,
+      })
+      .select('id, email, name, phone, password_hash, created_at')
+      .single();
+
+    if (error) {
+      console.error('Supabase createUser error:', error);
+      throw new Error('Unable to create account right now. Please try again.');
+    }
+
+    const state = input.initialState ?? { cart: [], wishlist: [] };
+    const { error: stateError } = await sb.from('bb_user_states').upsert(
+      {
+        user_id: data.id,
+        cart: state.cart,
+        wishlist: state.wishlist,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id' },
+    );
+    if (stateError) {
+      console.error('Supabase init state error:', stateError);
+    }
+
+    return {
+      id: data.id,
+      email: data.email,
+      name: data.name,
+      phone: data.phone ?? undefined,
+      passwordHash: data.password_hash,
+      createdAt: data.created_at,
+    };
+  }
+
+  const store = await readLocalStore();
+  const record: StoredUserRecord = {
+    id: randomUUID(),
+    email: normalized,
+    name: input.name.trim(),
+    phone: input.phone?.trim() || undefined,
+    passwordHash: input.passwordHash,
+    createdAt: new Date().toISOString(),
+  };
+  store.users.push(record);
+  store.userStates[record.id] = input.initialState ?? { cart: [], wishlist: [] };
+  await writeLocalStore(store);
+  return record;
+}
+
+export async function getUserState(userId: string): Promise<UserStatePayload> {
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('bb_user_states')
+      .select('cart, wishlist')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Supabase getUserState error:', error);
+      throw new Error('Unable to load saved bag and wishlist.');
+    }
+    return {
+      cart: Array.isArray(data?.cart) ? (data.cart as CartItem[]) : [],
+      wishlist: Array.isArray(data?.wishlist) ? (data.wishlist as string[]) : [],
+    };
+  }
+
+  const store = await readLocalStore();
+  return store.userStates[userId] ?? { cart: [], wishlist: [] };
+}
+
+export async function saveUserState(userId: string, state: UserStatePayload): Promise<UserStatePayload> {
+  const sb = getSupabase();
+
+  if (sb) {
+    const { error } = await sb.from('bb_user_states').upsert(
+      {
+        user_id: userId,
+        cart: state.cart,
+        wishlist: state.wishlist,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id' },
+    );
+
+    if (error) {
+      console.error('Supabase saveUserState error:', error);
+      throw new Error('Unable to save bag and wishlist updates.');
+    }
+    return state;
+  }
+
+  const store = await readLocalStore();
+  store.userStates[userId] = state;
+  await writeLocalStore(store);
+  return state;
+}
+
+export async function getOrdersForUser(userId: string): Promise<StoredOrderRecord[]> {
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('bb_orders')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('Supabase getOrdersForUser error:', error);
+      throw new Error('Unable to load order history.');
+    }
+    return (data ?? []).map((row) => mapSupabaseOrder(row as Record<string, unknown>));
+  }
+
+  const store = await readLocalStore();
+  return store.orders
+    .filter((o) => o.userId === userId)
+    .sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+}
+
+export async function createOrderRecord(order: StoredOrderRecord): Promise<StoredOrderRecord> {
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('bb_orders')
+      .insert({
+        order_id: order.orderId,
+        user_id: order.userId ?? null,
+        customer_email: order.customerEmail ?? null,
+        customer_name: order.customerName,
+        phone: order.phone,
+        address: order.address,
+        city: order.city,
+        pin_code: order.pinCode,
+        payment_method: order.paymentMethod,
+        items: order.items,
+        subtotal: order.subtotal,
+        discount: order.discount,
+        shipping: order.shipping,
+        total: order.total,
+        status: order.status,
+        tracking_number: order.trackingNumber ?? `TRK-${order.orderId}`,
+        tracking_step: order.trackingStep ?? 2,
+        estimated_delivery: order.estimatedDelivery ?? '',
+        created_at_label: order.createdAt,
+      })
+      .select('*')
+      .single();
+
+    if (error) {
+      console.error('Supabase createOrderRecord error:', error);
+      throw new Error('Unable to record your order. Please try again.');
+    }
+
+    if (order.userId) {
+      const currentState = await getUserState(order.userId);
+      await saveUserState(order.userId, { ...currentState, cart: [] });
+    }
+
+    return mapSupabaseOrder(data as Record<string, unknown>);
+  }
+
+  const store = await readLocalStore();
+  store.orders.unshift(order);
+  if (order.userId) {
+    const existing = store.userStates[order.userId] ?? { cart: [], wishlist: [] };
+    store.userStates[order.userId] = { ...existing, cart: [] };
+  }
+  await writeLocalStore(store);
+  return order;
+}
+
+export async function findOrderForUser(
+  userId: string,
+  orderId: string,
+): Promise<StoredOrderRecord | null> {
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('bb_orders')
+      .select('*')
+      .eq('order_id', orderId)
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Supabase findOrderForUser error:', error);
+      throw new Error('Unable to retrieve order details.');
+    }
+    return data ? mapSupabaseOrder(data as Record<string, unknown>) : null;
+  }
+
+  const store = await readLocalStore();
+  return store.orders.find((o) => o.orderId === orderId && o.userId === userId) ?? null;
+}
+
+export async function updateOrderReturn(
+  userId: string,
+  orderId: string,
+  returnInfo: OrderReturnInfo,
+): Promise<StoredOrderRecord | null> {
+  const status = `Return Requested — ${returnInfo.status}`;
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('bb_orders')
+      .update({
+        status,
+        return_info: returnInfo,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('order_id', orderId)
+      .eq('user_id', userId)
+      .select('*')
+      .maybeSingle();
+
+    if (error) {
+      console.error('Supabase updateOrderReturn error:', error);
+      throw new Error('Unable to save return request.');
+    }
+    return data ? mapSupabaseOrder(data as Record<string, unknown>) : null;
+  }
+
+  const store = await readLocalStore();
+  const target = store.orders.find((o) => o.orderId === orderId && o.userId === userId);
+  if (!target) return null;
+  target.status = status;
+  target.returnInfo = returnInfo;
+  await writeLocalStore(store);
+  return target;
+}
+
+export async function updateOrderCancel(
+  userId: string,
+  orderId: string,
+  cancelInfo: OrderCancelInfo,
+): Promise<StoredOrderRecord | null> {
+  const status = 'Cancelled';
+  const sb = getSupabase();
+
+  if (sb) {
+    const { data, error } = await sb
+      .from('bb_orders')
+      .update({
+        status,
+        cancel_info: cancelInfo,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('order_id', orderId)
+      .eq('user_id', userId)
+      .select('*')
+      .maybeSingle();
+
+    if (error) {
+      console.error('Supabase updateOrderCancel error:', error);
+      throw new Error('Unable to cancel order items.');
+    }
+    return data ? mapSupabaseOrder(data as Record<string, unknown>) : null;
+  }
+
+  const store = await readLocalStore();
+  const target = store.orders.find((o) => o.orderId === orderId && o.userId === userId);
+  if (!target) return null;
+  target.status = status;
+  target.cancelInfo = cancelInfo;
+  await writeLocalStore(store);
+  return target;
+}
+
+export async function saveContactMessage(input: ContactSubmission): Promise<void> {
+  const sb = getSupabase();
+
+  if (sb) {
+    const { error } = await sb.from('bb_contact_messages').insert({
+      name: input.name,
+      email: input.email,
+      message: input.message,
+    });
+    if (error) {
+      console.error('Supabase saveContactMessage error:', error);
+      throw new Error('Unable to send message right now.');
+    }
+    return;
+  }
+
+  const store = await readLocalStore();
+  store.contactMessages.unshift({
+    id: randomUUID(),
+    ...input,
+    createdAt: new Date().toISOString(),
+  });
+  await writeLocalStore(store);
+}
+
+export async function saveNewsletterSubscriber(email: string): Promise<void> {
+  const normalized = email.trim().toLowerCase();
+  const sb = getSupabase();
+
+  if (sb) {
+    const { error } = await sb
+      .from('bb_newsletter_subscribers')
+      .upsert({ email: normalized }, { onConflict: 'email' });
+    if (error) {
+      console.error('Supabase saveNewsletterSubscriber error:', error);
+      throw new Error('Unable to complete subscription right now.');
+    }
+    return;
+  }
+
+  const store = await readLocalStore();
+  if (!store.newsletterSubscribers.some((s) => s.email === normalized)) {
+    store.newsletterSubscribers.push({
+      email: normalized,
+      createdAt: new Date().toISOString(),
+    });
+    await writeLocalStore(store);
+  }
+}
+
+let catalogSeedAttempted = false;
+
+function buildFallbackCatalog(): CatalogPayload {
+  return {
+    categories: DEFAULT_CATEGORIES,
+    products: DEFAULT_PRODUCTS,
+    reviews: DEFAULT_REVIEWS,
+    faqs: DEFAULT_FAQS,
+    promoCodes: DEFAULT_PROMO_CODES,
+  };
+}
+
+function mapSupabaseProduct(row: Record<string, unknown>): Product {
+  const badgeRaw = typeof row.badge === 'string' ? row.badge : undefined;
+  const badge =
+    badgeRaw === 'Best Seller' || badgeRaw === 'New Arrival' || badgeRaw === 'Curated Set'
+      ? badgeRaw
+      : undefined;
+
+  return {
+    id: String(row.id),
+    brand: typeof row.brand === 'string' ? row.brand : '',
+    name: String(row.name ?? ''),
+    shortName: String(row.short_name ?? row.name ?? ''),
+    category: String(row.category ?? 'skincare') as CategoryId,
+    price: Number(row.price ?? 0),
+    originalPrice:
+      typeof row.original_price === 'number' ? Number(row.original_price) : undefined,
+    rating: Number(row.rating ?? 4.8),
+    reviewCount: Number(row.review_count ?? 0),
+    image: String(row.image ?? ''),
+    alt: String(row.alt ?? ''),
+    badge,
+    featured: Boolean(row.featured),
+    bestseller: Boolean(row.bestseller),
+    newArrival: Boolean(row.new_arrival),
+    shortDescription: String(row.short_description ?? ''),
+    fullDescription: String(row.full_description ?? ''),
+    keyActives: Array.isArray(row.key_actives)
+      ? (row.key_actives as Product['keyActives'])
+      : [],
+    skinTypes: Array.isArray(row.skin_types) ? (row.skin_types as string[]) : [],
+    howToUse: String(row.how_to_use ?? ''),
+    variants: Array.isArray(row.variants) ? (row.variants as Product['variants']) : [],
+  };
+}
+
+async function ensureCatalogSeeded(sb: SupabaseClient): Promise<boolean> {
+  if (catalogSeedAttempted) return true;
+
+  try {
+    const { count, error: countErr } = await sb
+      .from('bb_products')
+      .select('id', { count: 'exact', head: true });
+
+    if (countErr) {
+      console.error('Supabase catalog check error:', countErr.message);
+      return false;
+    }
+
+    if ((count ?? 0) === 0) {
+      const catRows = DEFAULT_CATEGORIES.map((c, idx) => ({
+        id: c.id,
+        name: c.name,
+        count_label: c.countLabel,
+        image: c.image,
+        alt: c.alt,
+        description: c.description,
+        sort_order: idx,
+      }));
+      const { error: catErr } = await sb
+        .from('bb_categories')
+        .upsert(catRows, { onConflict: 'id' });
+      if (catErr) {
+        console.error('Supabase seed categories error:', catErr.message);
+        return false;
+      }
+
+      const prodRows = DEFAULT_PRODUCTS.map((p, idx) => ({
+        id: p.id,
+        brand: p.brand,
+        name: p.name,
+        short_name: p.shortName,
+        category: p.category,
+        price: p.price,
+        original_price: p.originalPrice ?? null,
+        rating: p.rating,
+        review_count: p.reviewCount,
+        image: p.image,
+        alt: p.alt,
+        badge: p.badge ?? null,
+        featured: Boolean(p.featured),
+        bestseller: Boolean(p.bestseller),
+        new_arrival: Boolean(p.newArrival),
+        short_description: p.shortDescription,
+        full_description: p.fullDescription,
+        key_actives: p.keyActives,
+        skin_types: p.skinTypes,
+        how_to_use: p.howToUse,
+        variants: p.variants,
+        stock_qty: 50,
+        sort_order: idx,
+      }));
+      const { error: prodErr } = await sb
+        .from('bb_products')
+        .upsert(prodRows, { onConflict: 'id' });
+      if (prodErr) {
+        console.error('Supabase seed products error:', prodErr.message);
+        return false;
+      }
+
+      const reviewRows = DEFAULT_REVIEWS.map((r, idx) => ({
+        id: r.id,
+        author: r.author,
+        location: r.location,
+        rating: r.rating,
+        quote: r.quote,
+        purchased_item: r.purchasedItem,
+        product_id: r.productId,
+        sort_order: idx,
+      }));
+      await sb.from('bb_reviews').upsert(reviewRows, { onConflict: 'id' });
+
+      const faqRows = DEFAULT_FAQS.map((f, idx) => ({
+        question: f.q,
+        answer: f.a,
+        sort_order: idx,
+      }));
+      await sb.from('bb_faqs').upsert(faqRows, { onConflict: 'question' });
+
+      const promoRows = Object.entries(DEFAULT_PROMO_CODES).map(([code, meta]) => ({
+        code,
+        discount_percent: meta.discountPercent,
+        label: meta.label,
+        active: true,
+      }));
+      await sb.from('bb_promo_codes').upsert(promoRows, { onConflict: 'code' });
+    }
+
+    catalogSeedAttempted = true;
+    return true;
+  } catch (err) {
+    console.error('Supabase catalog seed failure:', err);
+    return false;
+  }
+}
+
+export async function getCatalogData(): Promise<CatalogPayload> {
+  try {
+    const sb = getSupabase();
+    if (!sb) {
+      return buildFallbackCatalog();
+    }
+    const ready = await ensureCatalogSeeded(sb);
+    if (!ready) {
+      return buildFallbackCatalog();
+    }
+
+    const [catRes, prodRes, revRes, faqRes, promoRes] = await Promise.all([
+      sb.from('bb_categories').select('*').order('sort_order', { ascending: true }),
+      sb.from('bb_products').select('*').order('sort_order', { ascending: true }),
+      sb.from('bb_reviews').select('*').order('sort_order', { ascending: true }),
+      sb.from('bb_faqs').select('*').order('sort_order', { ascending: true }),
+      sb.from('bb_promo_codes').select('*').eq('active', true),
+    ]);
+
+    if (catRes.error || prodRes.error || !prodRes.data?.length) {
+      return buildFallbackCatalog();
+    }
+
+    const categories: CategoryItem[] = (catRes.data ?? []).map((row) => ({
+      id: String(row.id) as CategoryId,
+      name: String(row.name),
+      countLabel: String(row.count_label),
+      image: String(row.image),
+      alt: String(row.alt),
+      description: String(row.description),
+    }));
+
+    const products: Product[] = prodRes.data.map((row) =>
+      mapSupabaseProduct(row as Record<string, unknown>),
+    );
+
+    const reviews: CustomerReview[] =
+      !revRes.error && revRes.data?.length
+        ? revRes.data.map((row) => ({
+            id: String(row.id),
+            author: String(row.author),
+            location: String(row.location),
+            rating: String(row.rating),
+            quote: String(row.quote),
+            purchasedItem: String(row.purchased_item),
+            productId: String(row.product_id),
+          }))
+        : DEFAULT_REVIEWS;
+
+    const faqs: FaqItem[] =
+      !faqRes.error && faqRes.data?.length
+        ? faqRes.data.map((row) => ({
+            q: String(row.question),
+            a: String(row.answer),
+          }))
+        : DEFAULT_FAQS;
+
+    const promoCodes: Record<string, PromoCodeMeta> = {};
+    if (!promoRes.error && promoRes.data?.length) {
+      for (const row of promoRes.data) {
+        promoCodes[String(row.code).toUpperCase()] = {
+          discountPercent: Number(row.discount_percent),
+          label: String(row.label),
+        };
+      }
+    } else {
+      Object.assign(promoCodes, DEFAULT_PROMO_CODES);
+    }
+
+    return {
+      categories: categories.length ? categories : DEFAULT_CATEGORIES,
+      products,
+      reviews,
+      faqs,
+      promoCodes,
+    };
+  } catch (err) {
+    console.error('Supabase getCatalogData error:', err);
+    return buildFallbackCatalog();
+  }
+}
