@@ -111,6 +111,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     if (resolvedItems.length === 0) return;
 
     const orderId = `BLM-${Math.floor(100000 + Math.random() * 900000)}`;
+    const etaDate = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
     const record: OrderRecord = {
       orderId,
       createdAt: new Date().toLocaleDateString('en-IN', {
@@ -136,6 +141,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       pinCode: pinCode.trim(),
       city: city.trim(),
       status: 'Confirmed — Preparing Ritual Parcel',
+      trackingNumber: `TRK-${orderId}`,
+      trackingStep: 2,
+      estimatedDelivery: etaDate,
     };
 
     setLastOrder(record);

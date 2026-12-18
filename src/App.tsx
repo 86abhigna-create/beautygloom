@@ -10,6 +10,7 @@ import { Hero } from './components/Hero';
 import { HomepageSections } from './components/HomepageSections';
 import { InfoModal } from './components/InfoModal';
 import { Navbar } from './components/Navbar';
+import { OrdersReturnsModal } from './components/OrdersReturnsModal';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { SearchModal } from './components/SearchModal';
 import { ShopCatalogView } from './components/ShopCatalogView';
@@ -20,6 +21,7 @@ import type {
   CategoryId,
   InfoModalTopic,
   OrderRecord,
+  OrderReturnInfo,
   Product,
   UserAccount,
 } from './types/store';
@@ -65,6 +67,7 @@ export default function App() {
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'signup'>('login');
+  const [ordersReturnsOpen, setOrdersReturnsOpen] = useState(false);
   const [infoTopic, setInfoTopic] = useState<InfoModalTopic>(null);
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -215,6 +218,7 @@ export default function App() {
         activeCategory={shopCategory}
         cartCount={totalCartCount}
         wishlistCount={wishlist.length}
+        ordersCount={orders.length}
         user={user}
         onNavigateHome={handleNavigateHome}
         onNavigateShop={(cat) => handleNavigateShop(cat ?? 'all', null)}
@@ -230,12 +234,13 @@ export default function App() {
           setAuthOpen(true);
         }}
         onOpenContact={() => setInfoTopic('contact')}
+        onOpenOrdersReturns={() => setOrdersReturnsOpen(true)}
       />
 
       <main className="flex-1">
         {activeView === 'home' ? (
           <>
-            <Hero />
+            <Hero onShopNow={() => handleNavigateShop('all', null)} />
             <CategoryGrid onSelectCategory={(cat) => handleNavigateShop(cat, null)} />
             <DailyRitualSection onSelectCategory={(cat) => handleNavigateShop(cat, null)} />
             <ConcernFinderSection
@@ -348,7 +353,35 @@ export default function App() {
         }}
         onLogout={() => {
           setUser(null);
+          setOrdersReturnsOpen(false);
           showToast('Signed out');
+        }}
+        onOpenOrdersReturns={() => setOrdersReturnsOpen(true)}
+      />
+
+      <OrdersReturnsModal
+        open={ordersReturnsOpen}
+        user={user}
+        orders={orders}
+        onClose={() => setOrdersReturnsOpen(false)}
+        onRequestReturn={(orderId, returnInfo: OrderReturnInfo) => {
+          setOrders((prev) =>
+            prev.map((order) =>
+              order.orderId === orderId
+                ? {
+                    ...order,
+                    status: `Return Requested — ${returnInfo.status}`,
+                    returnInfo,
+                  }
+                : order,
+            ),
+          );
+          showToast(`Return requested for ${orderId}`);
+        }}
+        onBrowseShop={() => handleNavigateShop('all', null)}
+        onOpenCart={() => {
+          setCartInitialStep('bag');
+          setCartOpen(true);
         }}
       />
 

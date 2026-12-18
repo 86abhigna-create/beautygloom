@@ -35,8 +35,8 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({ onSelectCategory }) 
               key={category.id}
               type="button"
               onClick={() => onSelectCategory(category.id)}
-              className={`group relative h-48 sm:h-56 lg:h-64 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-state-change cursor-pointer block ${
-                idx === CATEGORIES.length - 1 ? 'col-span-2 sm:col-span-1' : ''
+              className={`group relative h-48 sm:h-52 md:h-56 lg:h-64 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-state-change cursor-pointer block ${
+                idx === CATEGORIES.length - 1 ? 'col-span-2 sm:col-span-2 lg:col-span-1' : ''
               }`}
             >
               <StoreImage

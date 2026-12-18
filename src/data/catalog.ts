@@ -1,6 +1,14 @@
 import type { CategoryItem, CustomerReview, Product } from '../types/store';
 
 export const IMAGES = {
+  heroGlowDesktop:
+    'https://res.cloudinary.com/jn4npnn4/image/upload/v1797582855/Beauty_Bloom__Glow_Naturally_1.png',
+  heroGlowMobile:
+    'https://res.cloudinary.com/jn4npnn4/image/upload/v1797582870/Beauty_Bloom__Glow_Naturally.png',
+  heroFacesDesktop:
+    'https://res.cloudinary.com/jn4npnn4/image/upload/v1797583839/Faces_Canada_Beauty_Beyond_Limits.png',
+  heroFacesMobile:
+    'https://res.cloudinary.com/jn4npnn4/image/upload/v1797583727/FACES_Canada_Luxury_Beauty_Collection.png',
   hero: 'https://res.cloudinary.com/jn4npnn4/image/upload/v1797521566/Pastel_Pink_Beauty_Product_Collage.png',
   heroSlide2:
     'https://res.cloudinary.com/jn4npnn4/image/upload/v1797521943/Glamorous_Rose-Kissed_Beauty_Flat_Lay.png',

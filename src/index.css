@@ -39,13 +39,15 @@
   --color-light-inverse-on-surface: #F3F0ED;
   --color-light-inverse-primary: #FFB2BF;
 
-  --font-brand: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-brand: "Berkshire Swash", "Playfair Display", Georgia, serif;
   --font-caveat: "Caveat", cursive, sans-serif;
-  --font-display: "Playfair Display", "Crimson Pro", Georgia, serif;
-  --font-headline: "Playfair Display", "Crimson Pro", Georgia, serif;
-  --font-title: "Commissioner", system-ui, sans-serif;
-  --font-body: "Commissioner", system-ui, sans-serif;
-  --font-label: "Commissioner", system-ui, sans-serif;
+  --font-poppins: "Poppins", system-ui, sans-serif;
+  --font-lato: "Lato", system-ui, sans-serif;
+  --font-display: "Poppins", "Lato", system-ui, sans-serif;
+  --font-headline: "Poppins", "Lato", system-ui, sans-serif;
+  --font-title: "Poppins", "Lato", system-ui, sans-serif;
+  --font-body: "Lato", system-ui, sans-serif;
+  --font-label: "Lato", system-ui, sans-serif;
   --font-mono: "Source Code Pro", monospace;
 
   --spacing-gutter-xs: 4px;
@@ -152,6 +154,14 @@
 
 .font-caveat {
   font-family: var(--font-caveat);
+}
+
+.font-poppins {
+  font-family: var(--font-poppins);
+}
+
+.font-lato {
+  font-family: var(--font-lato);
 }
 
 @media (prefers-reduced-motion: reduce) {

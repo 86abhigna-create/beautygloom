@@ -10,6 +10,7 @@ interface AuthModalProps {
   onClose: () => void;
   onLogin: (user: UserAccount) => void;
   onLogout: () => void;
+  onOpenOrdersReturns?: () => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -20,6 +21,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   onLogin,
   onLogout,
+  onOpenOrdersReturns,
 }) => {
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [name, setName] = useState('');
@@ -108,6 +110,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   Sign Out
                 </button>
               </div>
+
+              {onOpenOrdersReturns && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenOrdersReturns();
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-light-on-primary py-2.5 px-4 font-label text-label-md font-semibold hover:bg-light-primary-container transition-colors cursor-pointer"
+                >
+                  <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                    local_shipping
+                  </span>
+                  <span>View Orders, Track Delivery &amp; Returns</span>
+                </button>
+              )}
 
               <div>
                 <h3 className="font-label text-label-md text-light-on-surface uppercase tracking-wider mb-2">

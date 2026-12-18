@@ -4,9 +4,15 @@ interface StoreImageProps {
   src: string;
   alt: string;
   className?: string;
+  eager?: boolean;
 }
 
-export const StoreImage: React.FC<StoreImageProps> = ({ src, alt, className = '' }) => {
+export const StoreImage: React.FC<StoreImageProps> = ({
+  src,
+  alt,
+  className = '',
+  eager = false,
+}) => {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -31,7 +37,7 @@ export const StoreImage: React.FC<StoreImageProps> = ({ src, alt, className = ''
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
       onError={() => setFailed(true)}
       className={className}
     />

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CATEGORIES, CUSTOMER_REVIEWS, FAQS, PRODUCTS } from '../data/catalog';
 import type { CategoryId, Product } from '../types/store';
 import { ProductCard, formatInr } from './ProductCard';
+import { SkinTypeRoutineSection } from './SkinTypeRoutineSection';
 import { StoreImage } from './StoreImage';
 
 interface HomepageSectionsProps {
@@ -116,6 +117,14 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Skin Type Routines & Recommended Products */}
+      <SkinTypeRoutineSection
+        wishlistIds={wishlistIds}
+        onAddToCart={onAddToCart}
+        onToggleWishlist={onToggleWishlist}
+        onSelectProduct={onSelectProduct}
+      />
 
       {/* Category Product Showcases (Skincare, Haircare, Makeup, Body Care, Beauty Essentials) */}
       {CATEGORIES.map((category) => {

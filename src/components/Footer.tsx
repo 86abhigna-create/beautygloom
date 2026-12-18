@@ -38,13 +38,20 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-gutter-xl pb-gutter-xl border-b border-light-outline-variant/50">
           {/* Brand Column */}
           <div className="lg:col-span-4 flex flex-col gap-gutter-md">
-            <div className="flex items-center gap-gutter-sm">
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary">
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-[#813A49] via-[#C24565] to-[#DF7B57] text-white shadow-sm ring-2 ring-[#F5DDDF]">
+                <span className="material-symbols-outlined text-[19px]" aria-hidden="true">
                   spa
                 </span>
               </span>
-              <span className="font-brand text-2xl font-bold tracking-tight text-light-on-surface">Beauty Bloom</span>
+              <span className="font-brand text-[26px] leading-none whitespace-nowrap flex items-baseline gap-1.5">
+                <span className="bg-gradient-to-r from-[#6D1D3A] via-[#A83259] to-[#C94A6A] bg-clip-text text-transparent">
+                  Beauty
+                </span>
+                <span className="bg-gradient-to-r from-[#C94A6A] via-[#DE6A5E] to-[#C58B2B] bg-clip-text text-transparent">
+                  Bloom
+                </span>
+              </span>
             </div>
             <p className="font-body text-body-md text-light-on-surface-variant max-w-xs text-pretty">
               Your Beauty, Your Confidence. Clean, modern skincare, haircare, and cosmetics crafted
@@ -86,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Shop Links */}
           <div className="lg:col-span-2 flex flex-col gap-gutter-sm">
-            <h3 className="font-label text-label-lg text-light-on-surface">Shop</h3>
+            <h3 className="font-title text-label-lg font-semibold text-light-on-surface">Shop</h3>
             <ul className="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
               {CATEGORIES.map((cat) => (
                 <li key={cat.id}>
@@ -104,7 +111,7 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Brand & Help */}
           <div className="lg:col-span-3 flex flex-col gap-gutter-sm">
-            <h3 className="font-label text-label-lg text-light-on-surface">Company &amp; Support</h3>
+            <h3 className="font-title text-label-lg font-semibold text-light-on-surface">Company &amp; Support</h3>
             <ul className="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
               <li>
                 <button
@@ -138,7 +145,7 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Policies */}
           <div className="lg:col-span-3 flex flex-col gap-gutter-sm">
-            <h3 className="font-label text-label-lg text-light-on-surface">Policies</h3>
+            <h3 className="font-title text-label-lg font-semibold text-light-on-surface">Policies</h3>
             <ul className="flex flex-col gap-gutter-xs font-body text-body-md text-light-on-surface-variant">
               <li>
                 <button

@@ -61,6 +61,15 @@ export interface CustomerReview {
   productId: string;
 }
 
+export interface OrderReturnInfo {
+  requestedAt: string;
+  reason: string;
+  comments?: string;
+  returnedItems: string[];
+  status: 'Return Requested' | 'Pickup Scheduled';
+  refundAmount: number;
+}
+
 export interface OrderRecord {
   orderId: string;
   createdAt: string;
@@ -82,6 +91,10 @@ export interface OrderRecord {
   pinCode: string;
   city: string;
   status: string;
+  trackingNumber?: string;
+  trackingStep?: 1 | 2 | 3 | 4;
+  estimatedDelivery?: string;
+  returnInfo?: OrderReturnInfo;
 }
 
 export interface UserAccount {
