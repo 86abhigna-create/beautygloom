@@ -316,7 +316,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-title text-title-md text-light-on-surface leading-snug">
+                        <h3 className="font-caveat text-xl sm:text-[22px] font-bold text-light-on-surface leading-tight">
                           {item.product.name}
                         </h3>
                         <button

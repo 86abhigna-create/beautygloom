@@ -77,7 +77,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   spa
                 </span>
               </span>
-              <span className="font-headline text-headline-md tracking-wide text-light-on-surface">
+              <span className="font-brand text-[23px] sm:text-2xl font-bold tracking-tight text-light-on-surface">
                 Beauty Bloom
               </span>
             </button>

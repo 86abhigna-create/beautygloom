@@ -95,7 +95,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 onClick={() => onSelectProduct(product)}
                 className="text-left cursor-pointer group/title"
               >
-                <h3 className="font-title text-body-md font-semibold text-light-on-surface line-clamp-2 leading-snug group-hover/title:text-light-primary transition-colors">
+                <h3 className="font-caveat text-xl sm:text-[22px] font-bold text-light-on-surface line-clamp-2 leading-tight group-hover/title:text-light-primary transition-colors tracking-wide">
                   {product.name}
                 </h3>
               </button>
@@ -107,7 +107,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 onClick={() => onSelectProduct(product)}
                 className="text-left cursor-pointer group/title flex-1 min-w-0"
               >
-                <h3 className="font-title text-body-md font-semibold text-light-on-surface line-clamp-2 leading-snug group-hover/title:text-light-primary transition-colors">
+                <h3 className="font-caveat text-xl sm:text-[22px] font-bold text-light-on-surface line-clamp-2 leading-tight group-hover/title:text-light-primary transition-colors tracking-wide">
                   {product.name}
                 </h3>
               </button>

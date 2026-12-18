@@ -155,7 +155,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           {product.brand}
                         </p>
                       )}
-                    <h4 className="font-title text-title-md text-light-on-surface truncate">
+                    <h4 className="font-caveat text-xl sm:text-[22px] font-bold text-light-on-surface truncate">
                       {product.name}
                     </h4>
                     <span className="font-label text-label-md text-light-on-surface tabular-nums">

@@ -3,6 +3,8 @@ import { AuthModal } from './components/AuthModal';
 import { BottomNav } from './components/BottomNav';
 import { CartDrawer } from './components/CartDrawer';
 import { CategoryGrid } from './components/CategoryGrid';
+import { ConcernFinderSection } from './components/ConcernFinderSection';
+import { DailyRitualSection } from './components/DailyRitualSection';
 import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { HomepageSections } from './components/HomepageSections';
@@ -235,6 +237,14 @@ export default function App() {
           <>
             <Hero />
             <CategoryGrid onSelectCategory={(cat) => handleNavigateShop(cat, null)} />
+            <DailyRitualSection onSelectCategory={(cat) => handleNavigateShop(cat, null)} />
+            <ConcernFinderSection
+              wishlistIds={wishlist}
+              onAddToCart={(product) => handleAddToCart(product)}
+              onToggleWishlist={handleToggleWishlist}
+              onSelectProduct={(product) => setSelectedProduct(product)}
+              onSelectCategory={(cat) => handleNavigateShop(cat, null)}
+            />
             <HomepageSections
               wishlistIds={wishlist}
               onAddToCart={(product) => handleAddToCart(product)}

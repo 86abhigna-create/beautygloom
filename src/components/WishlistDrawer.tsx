@@ -106,7 +106,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                             {product.brand}
                           </span>
                         )}
-                      <h3 className="font-title text-title-md text-light-on-surface leading-snug">
+                      <h3 className="font-caveat text-xl sm:text-[22px] font-bold text-light-on-surface leading-tight">
                         {product.name}
                       </h3>
                       <span className="font-label text-label-md text-light-on-surface tabular-nums">

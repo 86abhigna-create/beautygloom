@@ -108,7 +108,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
             <h2
               id="pdp-title"
-              className="font-headline text-headline-md sm:text-headline-lg text-light-on-surface text-balance"
+              className="font-caveat text-3xl sm:text-4xl font-bold text-light-on-surface text-balance leading-tight"
             >
               {product.name}
             </h2>

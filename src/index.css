@@ -39,8 +39,10 @@
   --color-light-inverse-on-surface: #F3F0ED;
   --color-light-inverse-primary: #FFB2BF;
 
-  --font-display: "Crimson Pro", Georgia, serif;
-  --font-headline: "Crimson Pro", Georgia, serif;
+  --font-brand: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+  --font-caveat: "Caveat", cursive, sans-serif;
+  --font-display: "Playfair Display", "Crimson Pro", Georgia, serif;
+  --font-headline: "Playfair Display", "Crimson Pro", Georgia, serif;
   --font-title: "Commissioner", system-ui, sans-serif;
   --font-body: "Commissioner", system-ui, sans-serif;
   --font-label: "Commissioner", system-ui, sans-serif;
@@ -142,6 +144,14 @@
   white-space: nowrap;
   direction: ltr;
   vertical-align: middle;
+}
+
+.font-brand {
+  font-family: var(--font-brand);
+}
+
+.font-caveat {
+  font-family: var(--font-caveat);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -44,7 +44,7 @@ export const Footer: React.FC<FooterProps> = ({
                   spa
                 </span>
               </span>
-              <span className="font-headline text-headline-md text-light-on-surface">Beauty Bloom</span>
+              <span className="font-brand text-2xl font-bold tracking-tight text-light-on-surface">Beauty Bloom</span>
             </div>
             <p className="font-body text-body-md text-light-on-surface-variant max-w-xs text-pretty">
               Your Beauty, Your Confidence. Clean, modern skincare, haircare, and cosmetics crafted

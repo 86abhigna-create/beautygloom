@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CATEGORIES, CUSTOMER_REVIEWS, PRODUCTS } from '../data/catalog';
+import { CATEGORIES, CUSTOMER_REVIEWS, FAQS, PRODUCTS } from '../data/catalog';
 import type { CategoryId, Product } from '../types/store';
 import { ProductCard, formatInr } from './ProductCard';
 import { StoreImage } from './StoreImage';
@@ -60,6 +60,7 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
 }) => {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [faqQuery, setFaqQuery] = useState('');
 
   const bestsellerProducts = PRODUCTS.filter((p) => p.bestseller);
   const newArrivals = PRODUCTS.filter((p) => p.newArrival);
@@ -122,47 +123,85 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
         if (categoryProducts.length === 0) return null;
 
         return (
-          <section
-            key={`home-cat-${category.id}`}
-            id={`home-category-${category.id}`}
-            className="py-6 lg:py-8 bg-light-surface"
-          >
-            <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-                <div className="lg:col-span-3 flex flex-col gap-gutter-sm lg:sticky lg:top-28">
-                  <h2 className="font-headline text-headline-lg text-light-on-surface text-balance">
-                    {category.name}
-                  </h2>
-                  <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                    {category.description}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => onSelectCategory(category.id)}
-                    className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline pt-1 cursor-pointer self-start whitespace-nowrap"
-                  >
-                    <span>Shop {category.name}</span>
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                      arrow_forward
-                    </span>
-                  </button>
-                </div>
+          <React.Fragment key={`home-cat-wrap-${category.id}`}>
+            <section
+              id={`home-category-${category.id}`}
+              className="py-6 lg:py-8 bg-light-surface"
+            >
+              <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+                  <div className="lg:col-span-3 flex flex-col gap-gutter-sm lg:sticky lg:top-28">
+                    <h2 className="font-headline text-headline-lg text-light-on-surface text-balance">
+                      {category.name}
+                    </h2>
+                    <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      {category.description}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => onSelectCategory(category.id)}
+                      className="inline-flex items-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline pt-1 cursor-pointer self-start whitespace-nowrap"
+                    >
+                      <span>Shop {category.name}</span>
+                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                        arrow_forward
+                      </span>
+                    </button>
+                  </div>
 
-                <div className="lg:col-span-9 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-gutter-md items-stretch">
-                  {categoryProducts.map((product) => (
-                    <ProductCard
-                      key={`home-${category.id}-${product.id}`}
-                      product={product}
-                      isWishlisted={wishlistIds.includes(product.id)}
-                      onAddToCart={onAddToCart}
-                      onToggleWishlist={onToggleWishlist}
-                      onSelectProduct={onSelectProduct}
-                    />
-                  ))}
+                  <div className="lg:col-span-9 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-gutter-md items-stretch">
+                    {categoryProducts.map((product) => (
+                      <ProductCard
+                        key={`home-${category.id}-${product.id}`}
+                        product={product}
+                        isWishlisted={wishlistIds.includes(product.id)}
+                        onAddToCart={onAddToCart}
+                        onToggleWishlist={onToggleWishlist}
+                        onSelectProduct={onSelectProduct}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+
+            {category.id === 'haircare' && (
+              <section className="my-3 lg:my-6 max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+                <div className="rounded-2xl bg-gradient-to-br from-[#FAF5F1] via-[#F4ECE4] to-[#EFE2D6] p-6 sm:p-10 border border-light-outline-variant/40 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-2xs">
+                  <div className="max-w-xl">
+                    <span className="font-label text-label-sm text-light-secondary uppercase tracking-wider">
+                      The Formulation Standard
+                    </span>
+                    <h3 className="font-headline text-headline-md sm:text-headline-lg text-light-on-surface mt-1 text-balance">
+                      Rooted in Botanicals. Backed by Pure Science.
+                    </h3>
+                    <p className="font-body text-body-md text-light-on-surface-variant mt-2 text-pretty leading-relaxed">
+                      Every Beauty Bloom formula is crafted free from parabens, mineral oils, and synthetic dyes. We disclose full active percentages for rituals you can trust every single day.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4 shrink-0">
+                    <div className="bg-white/85 backdrop-blur-xs rounded-xl p-3.5 border border-light-outline-variant/30 shadow-2xs">
+                      <p className="font-title text-body-sm font-semibold text-light-on-surface">Fermented Rice</p>
+                      <p className="font-body text-body-xs text-light-on-surface-variant mt-0.5">Calms & brightens tone</p>
+                    </div>
+                    <div className="bg-white/85 backdrop-blur-xs rounded-xl p-3.5 border border-light-outline-variant/30 shadow-2xs">
+                      <p className="font-title text-body-sm font-semibold text-light-on-surface">Rosemary Infusion</p>
+                      <p className="font-body text-body-xs text-light-on-surface-variant mt-0.5">Revitalizes scalp & strands</p>
+                    </div>
+                    <div className="bg-white/85 backdrop-blur-xs rounded-xl p-3.5 border border-light-outline-variant/30 shadow-2xs">
+                      <p className="font-title text-body-sm font-semibold text-light-on-surface">10% Niacinamide</p>
+                      <p className="font-body text-body-xs text-light-on-surface-variant mt-0.5">Minimizes visible pores</p>
+                    </div>
+                    <div className="bg-white/85 backdrop-blur-xs rounded-xl p-3.5 border border-light-outline-variant/30 shadow-2xs">
+                      <p className="font-title text-body-sm font-semibold text-light-on-surface">Triple Vitamin C</p>
+                      <p className="font-body text-body-xs text-light-on-surface-variant mt-0.5">Protects radiant moisture</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            )}
+          </React.Fragment>
         );
       })}
 
@@ -221,7 +260,7 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
                         onClick={() => onSelectProduct(product)}
                         className="text-left cursor-pointer group"
                       >
-                        <h3 className="font-headline text-headline-sm sm:text-headline-md text-light-on-surface mt-1 group-hover:text-light-primary transition-colors">
+                        <h3 className="font-caveat text-2xl sm:text-[28px] font-bold text-light-on-surface mt-1 group-hover:text-light-primary transition-colors leading-tight">
                           {product.name}
                         </h3>
                       </button>
@@ -359,6 +398,78 @@ export const HomepageSections: React.FC<HomepageSectionsProps> = ({
               );
             })}
           </div>
+        </div>
+      </section>
+
+      {/* Frequently Asked Questions */}
+      <section className="py-10 lg:py-14 bg-gradient-to-br from-[#F8F5F1] via-[#F1ECE6] to-[#E8E0D5] border-t border-light-outline-variant/40">
+        <div className="max-w-[1280px] mx-auto px-gutter-md lg:px-gutter-xl">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+            <div className="max-w-xl">
+              <h2 className="font-headline text-headline-lg text-light-on-surface text-balance">
+                Frequently Asked Questions
+              </h2>
+              <p className="font-body text-body-md text-light-on-surface-variant mt-1 text-balance">
+                Everything you need to know about our formulations, delivery, and guarantees.
+              </p>
+            </div>
+
+            <div className="w-full md:w-80 relative">
+              <label htmlFor="faq-search" className="sr-only">
+                Search questions
+              </label>
+              <span
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px] text-light-on-surface-variant"
+                aria-hidden="true"
+              >
+                search
+              </span>
+              <input
+                id="faq-search"
+                type="text"
+                value={faqQuery}
+                onChange={(e) => setFaqQuery(e.target.value)}
+                placeholder="Search questions..."
+                className="w-full rounded-full border border-light-outline-variant bg-white/90 pl-10 pr-4 py-2.5 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary shadow-xs"
+              />
+            </div>
+          </div>
+
+          {(() => {
+            const filteredFaqs = FAQS.filter(
+              (f) =>
+                f.q.toLowerCase().includes(faqQuery.toLowerCase()) ||
+                f.a.toLowerCase().includes(faqQuery.toLowerCase()),
+            );
+
+            if (filteredFaqs.length === 0) {
+              return (
+                <div className="rounded-xl bg-white/80 border border-light-outline-variant/60 p-12 text-center">
+                  <p className="font-body text-body-md text-light-on-surface-variant">
+                    No matching questions found. Reach out to our skincare advisors anytime at care@beautybloom.in.
+                  </p>
+                </div>
+              );
+            }
+
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+                {filteredFaqs.map((faq, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl bg-white/90 border border-light-outline-variant/60 p-6 flex flex-col gap-2 shadow-xs"
+                  >
+                    <h3 className="font-title text-title-md text-light-on-surface font-semibold">
+                      {faq.q}
+                    </h3>
+                    <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
+                      {faq.a}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
         </div>
       </section>
 

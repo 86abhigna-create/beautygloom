@@ -30,14 +30,6 @@ export const Hero: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [paused]);
 
-  const goPrev = () => {
-    setActiveIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
-  };
-
-  const goNext = () => {
-    setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
-  };
-
   return (
     <section className="bg-light-surface-container-low pt-0 pb-0">
       <div className="w-full px-0">
@@ -63,29 +55,6 @@ export const Hero: React.FC = () => {
               />
             </div>
           ))}
-
-          {/* Previous / Next Controls */}
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Previous slide"
-            className="absolute left-3 top-1/2 -translate-y-1/2 z-20 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/85 hover:bg-white text-light-on-surface shadow-sm backdrop-blur-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-              chevron_left
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Next slide"
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-20 inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/85 hover:bg-white text-light-on-surface shadow-sm backdrop-blur-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
-          >
-            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-              chevron_right
-            </span>
-          </button>
 
           {/* Slide Indicators */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-full bg-black/25 backdrop-blur-xs">
