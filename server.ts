@@ -269,9 +269,12 @@ async function startServer() {
         res.status(400).json({ error: 'Password must be at least 6 characters.' });
         return;
       }
-      if (phone && !PHONE_REGEX.test(phone)) {
-        res.status(400).json({ error: 'Please enter a valid mobile number.' });
-        return;
+      if (phone) {
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length < 6 || digits.length > 16) {
+          res.status(400).json({ error: 'Please enter a valid mobile number.' });
+          return;
+        }
       }
 
       const existing = await findUserByEmail(email);

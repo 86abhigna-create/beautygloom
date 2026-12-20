@@ -182,14 +182,35 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const handleSubmitAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password) return;
+    const trimmedEmail = email.trim();
+    const trimmedName = name.trim();
+
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setAuthError('Please enter a valid email address.');
+      return;
+    }
+    if (!password) {
+      setAuthError('Please enter your password.');
+      return;
+    }
+    if (mode === 'signup') {
+      if (password.length < 6) {
+        setAuthError('Password must be at least 6 characters.');
+        return;
+      }
+      if (!trimmedName && trimmedEmail.toLowerCase() !== 'neravatiabhigna29@gmail.com') {
+        setAuthError('Please enter your full name.');
+        return;
+      }
+    }
+
     setAuthError(null);
     setAuthSubmitting(true);
     try {
       await onLogin({
         mode,
-        name: mode === 'signup' ? name.trim() : undefined,
-        email: email.trim(),
+        name: mode === 'signup' ? trimmedName || 'Customer' : undefined,
+        email: trimmedEmail,
         password,
         phone: mode === 'signup' && phone.trim() ? phone.trim() : undefined,
       });
@@ -1375,7 +1396,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </div>
 
-            <form onSubmit={handleSubmitAuth} className="flex flex-col gap-gutter-md">
+            <form onSubmit={handleSubmitAuth} noValidate className="flex flex-col gap-gutter-md">
               {mode === 'signup' && (
                 <div className="flex flex-col gap-1">
                   <label htmlFor="auth-name" className="font-label text-label-md text-light-on-surface">
@@ -1384,7 +1405,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <input
                     id="auth-name"
                     type="text"
-                    required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Riya Kapoor"
@@ -1468,6 +1488,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       className="self-start font-label text-label-md text-light-primary underline underline-offset-2 hover:text-light-primary-container cursor-pointer"
                     >
                       Switch to Create Account with this email →
+                    </button>
+                  )}
+                  {mode === 'signup' && authError.toLowerCase().includes('already exists') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('login');
+                        setAuthError(null);
+                      }}
+                      className="self-start font-label text-label-md text-light-primary underline underline-offset-2 hover:text-light-primary-container cursor-pointer"
+                    >
+                      Switch to Sign In with this email →
                     </button>
                   )}
                 </div>

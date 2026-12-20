@@ -142,7 +142,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           </nav>
 
-          {/* Right Utility Actions (Search + Account/Sign In + Shopping bag) */}
+          {/* Right Utility Actions (Search + Shopping bag) */}
           <div className="flex items-center gap-gutter-sm shrink-0">
             <button
               type="button"
@@ -154,26 +154,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 search
               </span>
             </button>
-
-            {onOpenAuth && (
-              <button
-                type="button"
-                aria-label={user ? 'Open My Account' : 'Sign In'}
-                onClick={() => onOpenAuth('login')}
-                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full font-label text-label-md transition-colors duration-state-change cursor-pointer ${
-                  user
-                    ? 'bg-blush-tint/80 text-light-primary border border-light-primary/25 hover:bg-blush-tint'
-                    : 'border border-light-outline-variant/80 text-light-on-surface hover:border-light-primary hover:text-light-primary'
-                }`}
-              >
-                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                  person
-                </span>
-                <span className="hidden sm:inline max-w-[110px] truncate">
-                  {user ? user.name.split(' ')[0] : 'Sign In'}
-                </span>
-              </button>
-            )}
 
             <button
               type="button"

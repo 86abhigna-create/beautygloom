@@ -644,7 +644,8 @@ export async function findUserByEmail(email: string): Promise<StoredUserRecord |
     const { data, error } = await sb
       .from('bb_users')
       .select('id, email, name, phone, password_hash, created_at')
-      .eq('email', normalized)
+      .ilike('email', normalized)
+      .limit(1)
       .maybeSingle();
 
     if (error) {
