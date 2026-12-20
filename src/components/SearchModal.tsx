@@ -45,11 +45,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     if (!q) return PRODUCTS.slice(0, 6);
     return PRODUCTS.filter(
       (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.shortDescription.toLowerCase().includes(q) ||
-        p.keyActives.some((a) => a.name.toLowerCase().includes(q)),
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.brand || '').toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q) ||
+        (p.shortDescription || '').toLowerCase().includes(q) ||
+        (p.keyActives || []).some((a) => (a?.name || '').toLowerCase().includes(q)),
     );
   }, [PRODUCTS, query]);
 
@@ -150,8 +150,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     />
                   </div>
                   <div className="min-w-0">
-                    {product.brand &&
-                      product.brand.trim().toLowerCase() !== product.name.trim().toLowerCase() && (
+                    {Boolean(product.brand?.trim()) &&
+                      (product.brand || '').trim().toLowerCase() !== (product.name || '').trim().toLowerCase() && (
                         <p className="font-label text-label-sm text-light-secondary uppercase tracking-wider">
                           {product.brand}
                         </p>

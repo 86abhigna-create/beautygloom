@@ -86,8 +86,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           {/* Right Column: Scrollable Product Information */}
           <div className="md:w-7/12 md:flex-1 md:min-h-0 md:overflow-y-auto p-4 sm:p-6 flex flex-col gap-3.5 bg-light-surface">
             <div className="flex items-center justify-between gap-gutter-sm pr-10">
-              {product.brand &&
-              product.brand.trim().toLowerCase() !== product.name.trim().toLowerCase() ? (
+              {Boolean(product.brand?.trim()) &&
+              (product.brand || '').trim().toLowerCase() !== (product.name || '').trim().toLowerCase() ? (
                 <span className="font-label text-label-md text-light-secondary uppercase tracking-wider">
                   {product.brand}
                 </span>
@@ -102,7 +102,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 >
                   star
                 </span>
-                {product.rating.toFixed(1)} · {product.reviewCount} reviews
+                {(product.rating ?? 4.8).toFixed(1)} · {product.reviewCount ?? 0} reviews
               </span>
             </div>
 

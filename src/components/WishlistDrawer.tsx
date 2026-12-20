@@ -7,19 +7,23 @@ import { StoreImage } from './StoreImage';
 interface WishlistDrawerProps {
   open: boolean;
   wishlistIds: string[];
+  isAuthenticated?: boolean;
   onClose: () => void;
   onRemoveWishlist: (productId: string) => void;
   onMoveToBag: (product: Product) => void;
   onSelectProduct: (product: Product) => void;
+  onOpenAuth?: (mode?: 'login' | 'signup') => void;
 }
 
 export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
   open,
   wishlistIds,
+  isAuthenticated = false,
   onClose,
   onRemoveWishlist,
   onMoveToBag,
   onSelectProduct,
+  onOpenAuth,
 }) => {
   const { products: PRODUCTS } = useCatalog();
   useEffect(() => {
@@ -72,11 +76,37 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                 </span>
               </span>
               <h3 className="font-headline text-headline-md text-light-on-surface">
-                No saved formulations yet
+                {!isAuthenticated ? 'Sign in to save your wishlist' : 'No saved formulations yet'}
               </h3>
               <p className="font-body text-body-md text-light-on-surface-variant max-w-xs">
-                Tap the heart icon on any Beauty Bloom formulation to curate your personal wishlist.
+                {!isAuthenticated
+                  ? 'Please sign in, create an account, or sign in as owner to save Beauty Bloom formulations to your wishlist.'
+                  : 'Tap the heart icon on any Beauty Bloom formulation to curate your personal wishlist.'}
               </p>
+              {!isAuthenticated && onOpenAuth && (
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAuth('login');
+                    }}
+                    className="rounded-full bg-light-primary text-light-on-primary px-6 py-2.5 font-label text-label-lg hover:bg-light-primary-container transition-colors cursor-pointer"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAuth('signup');
+                    }}
+                    className="rounded-full border border-light-primary text-light-primary bg-light-surface-container-lowest px-6 py-2.5 font-label text-label-lg hover:bg-blush-tint/50 transition-colors cursor-pointer"
+                  >
+                    Sign Up
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex flex-col gap-gutter-md">
@@ -101,8 +131,8 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                   </button>
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
-                      {product.brand &&
-                        product.brand.trim().toLowerCase() !== product.name.trim().toLowerCase() && (
+                      {Boolean(product.brand?.trim()) &&
+                        (product.brand || '').trim().toLowerCase() !== (product.name || '').trim().toLowerCase() && (
                           <span className="font-label text-label-sm text-light-secondary uppercase tracking-wider">
                             {product.brand}
                           </span>

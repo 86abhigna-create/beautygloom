@@ -16,29 +16,41 @@ const DEFAULT_CATALOG: CatalogResponse = {
   promoCodes: DEFAULT_PROMO_CODES,
 };
 
-const CatalogContext = createContext<CatalogResponse>(DEFAULT_CATALOG);
+export interface CatalogContextValue extends CatalogResponse {
+  refreshCatalog: () => Promise<void>;
+}
+
+const CatalogContext = createContext<CatalogContextValue>({
+  ...DEFAULT_CATALOG,
+  refreshCatalog: async () => {},
+});
 
 export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [catalog, setCatalog] = useState<CatalogResponse>(DEFAULT_CATALOG);
 
-  useEffect(() => {
-    let active = true;
-    void fetchCatalog()
-      .then((data) => {
-        if (!active || !data.products?.length) return;
+  const refreshCatalog = async () => {
+    try {
+      const data = await fetchCatalog();
+      if (data.products?.length) {
         setCatalog(data);
-      })
-      .catch(() => {
-        // Keep bundled catalog defaults if offline
-      });
-    return () => {
-      active = false;
-    };
+      }
+    } catch {
+      // Keep existing catalog
+    }
+  };
+
+  useEffect(() => {
+    void refreshCatalog();
   }, []);
 
-  return <CatalogContext.Provider value={catalog}>{children}</CatalogContext.Provider>;
+  return (
+    <CatalogContext.Provider value={{ ...catalog, refreshCatalog }}>
+      {children}
+    </CatalogContext.Provider>
+  );
 };
 
-export function useCatalog(): CatalogResponse {
+export function useCatalog(): CatalogContextValue {
   return useContext(CatalogContext);
 }
+

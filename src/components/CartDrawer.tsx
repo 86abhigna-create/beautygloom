@@ -20,12 +20,14 @@ interface CartDrawerProps {
   initialStep?: 'bag' | 'checkout';
   items: CartItem[];
   user: UserAccount | null;
+  isAuthenticated?: boolean;
   onClose: () => void;
   onUpdateQuantity: (productId: string, variantLabel: string, delta: number) => void;
   onRemoveItem: (productId: string, variantLabel: string) => void;
   onClearCart: () => void;
   onPlaceOrder: (payload: CheckoutSubmission) => Promise<OrderRecord>;
   onBrowseShop: () => void;
+  onOpenAuth?: (mode?: 'login' | 'signup') => void;
 }
 
 const FREE_SHIPPING_THRESHOLD = 999;
@@ -36,12 +38,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   initialStep = 'bag',
   items,
   user,
+  isAuthenticated = Boolean(user),
   onClose,
   onUpdateQuantity,
   onRemoveItem,
   onClearCart,
   onPlaceOrder,
   onBrowseShop,
+  onOpenAuth,
 }) => {
   const { products: PRODUCTS, promoCodes: PROMO_CODES } = useCatalog();
   const [step, setStep] = useState<'bag' | 'checkout' | 'confirmed'>(initialStep);
@@ -294,21 +298,48 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </span>
               </span>
               <h3 className="font-headline text-headline-md text-light-on-surface">
-                Your bag is currently empty
+                {!isAuthenticated ? 'Sign in to add products to your bag' : 'Your bag is currently empty'}
               </h3>
               <p className="font-body text-body-md text-light-on-surface-variant max-w-xs">
-                Discover clean, dermatologically tested serums, sunscreens, and colour rituals.
+                {!isAuthenticated
+                  ? 'Please sign in, create an account, or sign in as owner to add formulations to your shopping bag.'
+                  : 'Discover clean, dermatologically tested serums, sunscreens, and colour rituals.'}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onBrowseShop();
-                }}
-                className="rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-2.5 font-label text-label-lg hover:bg-light-primary-container transition-colors cursor-pointer"
-              >
-                Browse Formulations
-              </button>
+              {!isAuthenticated && onOpenAuth ? (
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAuth('login');
+                    }}
+                    className="rounded-full bg-light-primary text-light-on-primary px-6 py-2.5 font-label text-label-lg hover:bg-light-primary-container transition-colors cursor-pointer"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAuth('signup');
+                    }}
+                    className="rounded-full border border-light-primary text-light-primary bg-light-surface-container-lowest px-6 py-2.5 font-label text-label-lg hover:bg-blush-tint/50 transition-colors cursor-pointer"
+                  >
+                    Sign Up
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onBrowseShop();
+                  }}
+                  className="rounded-full bg-light-primary text-light-on-primary px-gutter-xl py-2.5 font-label text-label-lg hover:bg-light-primary-container transition-colors cursor-pointer"
+                >
+                  Browse Formulations
+                </button>
+              )}
             </div>
           ) : step === 'bag' ? (
             <div className="flex flex-col gap-gutter-md">

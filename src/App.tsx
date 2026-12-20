@@ -10,17 +10,21 @@ import { Hero } from './components/Hero';
 import { HomepageSections } from './components/HomepageSections';
 import { InfoModal } from './components/InfoModal';
 import { Navbar } from './components/Navbar';
+import { OwnerDashboard } from './components/OwnerDashboard';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { SearchModal } from './components/SearchModal';
 import { ShopCatalogView } from './components/ShopCatalogView';
 import { WishlistDrawer } from './components/WishlistDrawer';
+import { useCatalog } from './context/CatalogContext';
 import {
   cancelOrderItems,
+  getAdminToken,
   getAuthToken,
   loginAccount,
   placeOrderRequest,
   requestOrderReturn,
   saveAccountState,
+  setAdminToken,
   setAuthToken,
   signupAccount,
 } from './lib/api';
@@ -38,32 +42,30 @@ const STORAGE_KEYS = {
   wishlist: 'skinora_wishlist_v1',
 };
 
-const INITIAL_CART: CartItem[] = [
-  { productId: 'niacinamide-serum', variantLabel: '10 ml', quantity: 1 },
-];
-
-const INITIAL_WISHLIST: string[] = ['spf-50-gel-sunscreen', 'maybelline-fit-me-foundation'];
-
-function readStorage<T>(key: string, fallback: T): T {
+function clearGuestStorage(): void {
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    localStorage.removeItem(STORAGE_KEYS.cart);
+    localStorage.removeItem(STORAGE_KEYS.wishlist);
   } catch {
-    return fallback;
+    // Ignore storage errors
   }
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<'home' | 'shop'>('home');
+  const { refreshCatalog } = useCatalog();
+  const [activeView, setActiveView] = useState<'home' | 'shop' | 'owner'>('home');
   const [shopCategory, setShopCategory] = useState<CategoryId | 'all'>('all');
   const [shopTagFilter, setShopTagFilter] = useState<'bestsellers' | 'new' | null>(null);
 
-  const [cart, setCart] = useState<CartItem[]>(() => readStorage(STORAGE_KEYS.cart, INITIAL_CART));
-  const [wishlist, setWishlist] = useState<string[]>(() =>
-    readStorage(STORAGE_KEYS.wishlist, INITIAL_WISHLIST),
-  );
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
   const [user, setUser] = useState<UserAccount | null>(null);
+  const [isOwnerAuthenticated, setIsOwnerAuthenticated] = useState<boolean>(() =>
+    Boolean(getAdminToken()),
+  );
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+
+  const isAuthenticated = Boolean(user || isOwnerAuthenticated);
 
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -72,29 +74,14 @@ export default function App() {
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [authInitialMode, setAuthInitialMode] = useState<'login' | 'signup'>('login');
+  const [authPromptMessage, setAuthPromptMessage] = useState<string | null>(null);
   const [infoTopic, setInfoTopic] = useState<InfoModalTopic>(null);
 
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
-      } catch {
-        // Ignore storage quota errors
-      }
-    }
-  }, [cart, user]);
-
-  useEffect(() => {
-    if (!user) {
-      try {
-        localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
-      } catch {
-        // Ignore
-      }
-    }
-  }, [wishlist, user]);
+    clearGuestStorage();
+  }, []);
 
   useEffect(() => {
     if (!user || !getAuthToken()) return;
@@ -116,11 +103,21 @@ export default function App() {
     setToastMsg(msg);
   }, []);
 
+  const requireAuthForAction = useCallback((message: string) => {
+    setAuthPromptMessage(message);
+    setAuthInitialMode('login');
+    setAuthOpen(true);
+  }, []);
+
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const handleAddToCart = useCallback(
     (product: Product, variantLabel?: string, quantity = 1) => {
-      const targetVariant = variantLabel ?? product.variants[0].label;
+      if (!isAuthenticated) {
+        requireAuthForAction('Please sign in or create an account to add products to your shopping bag.');
+        return;
+      }
+      const targetVariant = variantLabel ?? product.variants[0]?.label ?? 'Standard';
       setCart((prev) => {
         const existingIdx = prev.findIndex(
           (i) => i.productId === product.id && i.variantLabel === targetVariant,
@@ -137,17 +134,21 @@ export default function App() {
       });
       showToast(`Added ${product.shortName} to shopping bag`);
     },
-    [showToast],
+    [isAuthenticated, requireAuthForAction, showToast],
   );
 
   const handleBuyNow = useCallback(
     (product: Product, variantLabel?: string, quantity = 1) => {
+      if (!isAuthenticated) {
+        requireAuthForAction('Please sign in or create an account to add products to your shopping bag.');
+        return;
+      }
       handleAddToCart(product, variantLabel, quantity);
       setSelectedProduct(null);
       setCartInitialStep('checkout');
       setCartOpen(true);
     },
-    [handleAddToCart],
+    [handleAddToCart, isAuthenticated, requireAuthForAction],
   );
 
   const handleUpdateQuantity = useCallback(
@@ -173,24 +174,33 @@ export default function App() {
 
   const handleToggleWishlist = useCallback(
     (productId: string) => {
+      if (!isAuthenticated) {
+        requireAuthForAction('Please sign in or create an account to save products to your wishlist.');
+        return;
+      }
       setWishlist((prev) => {
         const exists = prev.includes(productId);
         showToast(exists ? 'Removed from wishlist' : 'Saved to wishlist');
         return exists ? prev.filter((id) => id !== productId) : [...prev, productId];
       });
     },
-    [showToast],
+    [isAuthenticated, requireAuthForAction, showToast],
   );
 
   const handleMoveWishlistToBag = useCallback(
     (product: Product) => {
+      if (!isAuthenticated) {
+        requireAuthForAction('Please sign in or create an account to add products to your shopping bag.');
+        return;
+      }
       handleAddToCart(product);
       setWishlist((prev) => prev.filter((id) => id !== product.id));
     },
-    [handleAddToCart],
+    [handleAddToCart, isAuthenticated, requireAuthForAction],
   );
 
   const handleNavigateHome = useCallback(() => {
+    setIsOwnerAuthenticated(Boolean(getAdminToken()));
     setActiveView('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -212,6 +222,33 @@ export default function App() {
     }, 60);
   }, []);
 
+  const handleNavigateOwner = useCallback(() => {
+    setActiveView('owner');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  if (activeView === 'owner') {
+    return (
+      <div id="top" className="min-h-screen bg-stone-100 text-stone-900">
+        <OwnerDashboard
+          onBackToStore={handleNavigateHome}
+          onRefreshCatalog={refreshCatalog}
+          onSelectProduct={(product) => setSelectedProduct(product)}
+        />
+        {selectedProduct && (
+          <ProductDetailModal
+            product={selectedProduct}
+            isWishlisted={wishlist.includes(selectedProduct.id)}
+            onClose={() => setSelectedProduct(null)}
+            onAddToCart={(product, variantLabel, qty) => handleAddToCart(product, variantLabel, qty)}
+            onBuyNow={(product, variantLabel, qty) => handleBuyNow(product, variantLabel, qty)}
+            onToggleWishlist={handleToggleWishlist}
+          />
+        )}
+      </div>
+    );
+  }
+
   return (
     <div id="top" className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
       <Navbar
@@ -231,6 +268,7 @@ export default function App() {
           setCartOpen(true);
         }}
         onOpenAuth={(mode = 'login') => {
+          setAuthPromptMessage(null);
           setAuthInitialMode(mode);
           setAuthOpen(true);
         }}
@@ -290,6 +328,7 @@ export default function App() {
         onNavigateShop={() => handleNavigateShop('all', null)}
         onOpenWishlist={() => setWishlistOpen(true)}
         onOpenAuth={() => {
+          setAuthPromptMessage(null);
           setAuthInitialMode('login');
           setAuthOpen(true);
         }}
@@ -318,6 +357,7 @@ export default function App() {
         initialStep={cartInitialStep}
         items={cart}
         user={user}
+        isAuthenticated={isAuthenticated}
         onClose={() => {
           setCartOpen(false);
           setCartInitialStep('bag');
@@ -334,25 +374,40 @@ export default function App() {
           return order;
         }}
         onBrowseShop={() => handleNavigateShop('all', null)}
+        onOpenAuth={(mode = 'login') => {
+          setAuthPromptMessage('Please sign in or create an account to add products to your shopping bag.');
+          setAuthInitialMode(mode);
+          setAuthOpen(true);
+        }}
       />
 
       <WishlistDrawer
         open={wishlistOpen}
         wishlistIds={wishlist}
+        isAuthenticated={isAuthenticated}
         onClose={() => setWishlistOpen(false)}
         onRemoveWishlist={handleToggleWishlist}
         onMoveToBag={handleMoveWishlistToBag}
         onSelectProduct={(p) => setSelectedProduct(p)}
+        onOpenAuth={(mode = 'login') => {
+          setAuthPromptMessage('Please sign in or create an account to save products to your wishlist.');
+          setAuthInitialMode(mode);
+          setAuthOpen(true);
+        }}
       />
 
       <AuthModal
         open={authOpen}
         initialMode={authInitialMode}
+        authPrompt={authPromptMessage}
         user={user}
         orders={orders}
         wishlistIds={wishlist}
         cart={cart}
-        onClose={() => setAuthOpen(false)}
+        onClose={() => {
+          setAuthOpen(false);
+          setAuthPromptMessage(null);
+        }}
         onLogin={async (payload: AuthSubmitPayload) => {
           const session =
             payload.mode === 'signup'
@@ -369,19 +424,33 @@ export default function App() {
                   password: payload.password,
                 });
 
+          if (session.isOwner && session.adminToken) {
+            setAdminToken(session.adminToken);
+            setIsOwnerAuthenticated(true);
+            setAuthPromptMessage(null);
+            setAuthOpen(false);
+            handleNavigateOwner();
+            showToast('Signed in to Owner Dashboard');
+            return;
+          }
+
           setAuthToken(session.token);
           setUser(session.user);
           setCart(session.cart);
           setWishlist(session.wishlist);
           setOrders(session.orders);
+          setAuthPromptMessage(null);
           showToast('Signed in to your Account');
         }}
         onLogout={() => {
           setAuthToken(null);
+          setAdminToken(null);
+          setIsOwnerAuthenticated(false);
           setUser(null);
           setOrders([]);
-          setCart(readStorage(STORAGE_KEYS.cart, INITIAL_CART));
-          setWishlist(readStorage(STORAGE_KEYS.wishlist, INITIAL_WISHLIST));
+          setCart([]);
+          setWishlist([]);
+          clearGuestStorage();
           showToast('Signed out');
         }}
         onRequestReturn={async (orderId, returnPayload) => {

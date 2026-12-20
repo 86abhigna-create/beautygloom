@@ -80,6 +80,8 @@ interface LocalStoreData {
   orders: StoredOrderRecord[];
   contactMessages: Array<ContactSubmission & { id: string; createdAt: string }>;
   newsletterSubscribers: Array<{ email: string; createdAt: string }>;
+  customProducts?: Product[];
+  deletedProductIds?: string[];
 }
 
 const LOCAL_STORE_DIR = path.resolve(process.cwd(), '.data');
@@ -128,6 +130,9 @@ function normalizeSupabaseUrl(rawUrl: string): string | null {
     const parsed = new URL(candidate);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
       return null;
+    }
+    if (/^[a-z0-9-]+\.supabase$/i.test(parsed.hostname)) {
+      return `${parsed.protocol}//${parsed.hostname}.co`;
     }
     return parsed.origin;
   } catch {
@@ -183,6 +188,269 @@ function getSupabase(): SupabaseClient | null {
     }
   }
   return supabaseClient;
+}
+
+function getConfiguredSupabaseKeyRole(): 'secret' | 'service_role' | 'publishable' | 'anon' | 'unknown' | 'none' {
+  const candidates = [
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
+    process.env.SUPABASE_SECRET_KEY,
+    process.env.SUPABASE_KEY,
+    process.env.SUPABASE_ANON_KEY,
+  ]
+    .map((k) => (k ? k.trim().replace(/^['"]|['"]$/g, '') : ''))
+    .filter((k): k is string => Boolean(k) && !/^(my_|your_|placeholder)/i.test(k));
+
+  const rawKey =
+    candidates.find((k) => k.startsWith('sb_secret_') || k.startsWith('eyJ')) ||
+    candidates[0] ||
+    '';
+
+  if (!rawKey) return 'none';
+  if (rawKey.startsWith('sb_secret_')) return 'secret';
+  if (rawKey.startsWith('sb_publishable_')) return 'publishable';
+  if (rawKey.startsWith('eyJ')) {
+    try {
+      const parts = rawKey.split('.');
+      if (parts.length >= 2) {
+        const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8')) as {
+          role?: unknown;
+        };
+        if (claims.role === 'service_role') return 'service_role';
+        if (claims.role === 'anon') return 'anon';
+      }
+    } catch {
+      return 'unknown';
+    }
+  }
+  return 'unknown';
+}
+
+export async function checkStorageStatus(): Promise<{
+  storage: 'supabase' | 'local';
+  tablesReady: boolean;
+  keyRole?: string;
+  configuredHost?: string;
+  categoriesCount?: number;
+  productsCount?: number;
+  usersCount?: number;
+  ordersCount?: number;
+  messagesCount?: number;
+  subscribersCount?: number;
+  warning?: string;
+  error?: string;
+  errorCause?: string;
+}> {
+  const sb = getSupabase();
+  if (!sb) {
+    return { storage: 'local', tablesReady: false };
+  }
+  const rawUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+  const normalizedUrl = normalizeSupabaseUrl(rawUrl);
+  const configuredHost = normalizedUrl ? new URL(normalizedUrl).hostname : undefined;
+  const keyRole = getConfiguredSupabaseKeyRole();
+  try {
+    const [prodRes, catRes, userRes, orderRes, msgRes, subRes] = await Promise.all([
+      sb.from('bb_products').select('id', { count: 'exact', head: true }),
+      sb.from('bb_categories').select('id', { count: 'exact', head: true }),
+      sb.from('bb_users').select('id', { count: 'exact', head: true }),
+      sb.from('bb_orders').select('id', { count: 'exact', head: true }),
+      sb.from('bb_contact_messages').select('id', { count: 'exact', head: true }),
+      sb.from('bb_newsletter_subscribers').select('id', { count: 'exact', head: true }),
+    ]);
+    if (prodRes.error || catRes.error) {
+      const errObj = prodRes.error || catRes.error;
+      return {
+        storage: 'supabase',
+        tablesReady: false,
+        keyRole,
+        configuredHost,
+        error: errObj?.message,
+        errorCause: errObj?.details || errObj?.hint || undefined,
+      };
+    }
+    const isPublicKey = keyRole === 'publishable' || keyRole === 'anon';
+    return {
+      storage: 'supabase',
+      tablesReady: true,
+      keyRole,
+      configuredHost,
+      categoriesCount: catRes.count ?? 0,
+      productsCount: prodRes.count ?? 0,
+      usersCount: userRes.count ?? 0,
+      ordersCount: orderRes.count ?? 0,
+      messagesCount: msgRes.count ?? 0,
+      subscribersCount: subRes.count ?? 0,
+      warning: isPublicKey
+        ? 'Configured Supabase key is a publishable/anon key. Replace SUPABASE_SERVICE_ROLE_KEY in Secrets with your Supabase Secret key (sb_secret_... or service_role) so server writes bypass RLS.'
+        : undefined,
+    };
+  } catch (err) {
+    const cause =
+      err instanceof Error && 'cause' in err && err.cause && typeof err.cause === 'object'
+        ? JSON.stringify(err.cause)
+        : undefined;
+    return {
+      storage: 'supabase',
+      tablesReady: false,
+      keyRole,
+      configuredHost,
+      error: err instanceof Error ? err.message : 'Connection failed',
+      errorCause: cause,
+    };
+  }
+}
+
+let localStoreSynced = false;
+
+export async function syncLocalStoreToSupabase(): Promise<void> {
+  if (localStoreSynced) return;
+  const sb = getSupabase();
+  if (!sb) return;
+
+  const seeded = await ensureCatalogSeeded(sb);
+  if (!seeded) return;
+
+  const store = await readLocalStore();
+  const hasData =
+    store.users.length > 0 ||
+    store.orders.length > 0 ||
+    store.contactMessages.length > 0 ||
+    store.newsletterSubscribers.length > 0;
+
+  if (!hasData) {
+    localStoreSynced = true;
+    return;
+  }
+
+  try {
+    const userIdMap = new Map<string, string>();
+    for (const u of store.users) {
+      const email = u.email.trim().toLowerCase();
+      const { data: existing } = await sb
+        .from('bb_users')
+        .select('id')
+        .eq('email', email)
+        .maybeSingle();
+
+      if (existing?.id) {
+        userIdMap.set(u.id, existing.id);
+      } else {
+        const { data: inserted, error: userErr } = await sb
+          .from('bb_users')
+          .insert({
+            id: u.id,
+            email,
+            name: u.name,
+            phone: u.phone || null,
+            password_hash: u.passwordHash,
+            created_at: u.createdAt,
+          })
+          .select('id')
+          .single();
+        if (userErr) {
+          console.warn('Local-to-Supabase user sync skipped:', userErr.message);
+          return;
+        }
+        userIdMap.set(u.id, inserted.id);
+      }
+
+      const mappedId = userIdMap.get(u.id);
+      const localState = store.userStates[u.id];
+      if (mappedId && localState) {
+        await sb.from('bb_user_states').upsert(
+          {
+            user_id: mappedId,
+            cart: localState.cart,
+            wishlist: localState.wishlist,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: 'user_id' },
+        );
+      }
+    }
+
+    for (const o of store.orders) {
+      const mappedUserId = o.userId ? (userIdMap.get(o.userId) ?? o.userId) : null;
+      const { error: orderErr } = await sb.from('bb_orders').upsert(
+        {
+          order_id: o.orderId,
+          user_id: mappedUserId,
+          customer_email: o.customerEmail ?? null,
+          customer_name: o.customerName,
+          phone: o.phone,
+          address: o.address,
+          city: o.city,
+          pin_code: o.pinCode,
+          payment_method: o.paymentMethod,
+          items: o.items,
+          subtotal: o.subtotal,
+          discount: o.discount,
+          shipping: o.shipping,
+          total: o.total,
+          status: o.status,
+          tracking_number: o.trackingNumber ?? `TRK-${o.orderId}`,
+          tracking_step: o.trackingStep ?? 2,
+          estimated_delivery: o.estimatedDelivery ?? '',
+          return_info: o.returnInfo ?? null,
+          cancel_info: o.cancelInfo ?? null,
+          created_at_label: o.createdAt,
+          created_at: o.createdAtIso || new Date().toISOString(),
+        },
+        { onConflict: 'order_id' },
+      );
+      if (orderErr) {
+        console.warn('Local-to-Supabase order sync skipped:', orderErr.message);
+        return;
+      }
+    }
+
+    for (const m of store.contactMessages) {
+      const { error: msgErr } = await sb.from('bb_contact_messages').upsert(
+        {
+          id: m.id,
+          name: m.name,
+          email: m.email,
+          message: m.message,
+          created_at: m.createdAt || new Date().toISOString(),
+        },
+        { onConflict: 'id' },
+      );
+      if (msgErr) {
+        console.warn('Local-to-Supabase message sync skipped:', msgErr.message);
+        return;
+      }
+    }
+
+    for (const s of store.newsletterSubscribers) {
+      const { error: subErr } = await sb.from('bb_newsletter_subscribers').upsert(
+        {
+          email: s.email.trim().toLowerCase(),
+          created_at: s.createdAt || new Date().toISOString(),
+        },
+        { onConflict: 'email' },
+      );
+      if (subErr) {
+        console.warn('Local-to-Supabase subscriber sync skipped:', subErr.message);
+        return;
+      }
+    }
+
+    await writeLocalStore({
+      users: [],
+      userStates: {},
+      orders: [],
+      contactMessages: [],
+      newsletterSubscribers: [],
+      customProducts: [],
+      deletedProductIds: [],
+    });
+    localStoreSynced = true;
+  } catch (err) {
+    console.warn(
+      'Local-to-Supabase sync deferred:',
+      err instanceof Error ? err.message : 'Unknown error',
+    );
+  }
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -246,6 +514,40 @@ export function verifySessionToken(token: string): { userId: string; email: stri
   }
 }
 
+export function createAdminToken(): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      role: 'owner',
+      exp: Date.now() + 7 * 24 * 60 * 60 * 1000,
+    }),
+  ).toString('base64url');
+  const sig = createHmac('sha256', getSessionSecret()).update(`admin:${payload}`).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function verifyAdminToken(token: string): boolean {
+  const parts = token.split('.');
+  if (parts.length !== 2) return false;
+  const [payload, providedSig] = parts;
+  if (!payload || !providedSig) return false;
+
+  const expectedSig = createHmac('sha256', getSessionSecret()).update(`admin:${payload}`).digest('base64url');
+  const a = Buffer.from(providedSig, 'utf8');
+  const b = Buffer.from(expectedSig, 'utf8');
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
+
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+      role?: unknown;
+      exp?: unknown;
+    };
+    return decoded.role === 'owner' && typeof decoded.exp === 'number' && decoded.exp >= Date.now();
+  } catch {
+    return false;
+  }
+}
+
+
 async function readLocalStore(): Promise<LocalStoreData> {
   try {
     const raw = await fs.readFile(LOCAL_STORE_FILE, 'utf8');
@@ -258,6 +560,8 @@ async function readLocalStore(): Promise<LocalStoreData> {
       newsletterSubscribers: Array.isArray(parsed.newsletterSubscribers)
         ? parsed.newsletterSubscribers
         : [],
+      customProducts: Array.isArray(parsed.customProducts) ? parsed.customProducts : [],
+      deletedProductIds: Array.isArray(parsed.deletedProductIds) ? parsed.deletedProductIds : [],
     };
   } catch {
     return {
@@ -266,6 +570,8 @@ async function readLocalStore(): Promise<LocalStoreData> {
       orders: [],
       contactMessages: [],
       newsletterSubscribers: [],
+      customProducts: [],
+      deletedProductIds: [],
     };
   }
 }
@@ -718,10 +1024,42 @@ export async function saveNewsletterSubscriber(email: string): Promise<void> {
 
 let catalogSeedAttempted = false;
 
-function buildFallbackCatalog(): CatalogPayload {
+async function buildFallbackCatalog(): Promise<CatalogPayload> {
+  const store = await readLocalStore();
+  let products = [...DEFAULT_PRODUCTS];
+  if (store.deletedProductIds?.length) {
+    const deleted = new Set(store.deletedProductIds);
+    products = products.filter((p) => !deleted.has(p.id));
+  }
+  if (store.customProducts?.length) {
+    for (const custom of store.customProducts) {
+      const normalizedCustom: Product = {
+        ...custom,
+        brand: typeof custom.brand === 'string' ? custom.brand : '',
+        shortName: custom.shortName || custom.name || '',
+        alt: custom.alt || custom.name || '',
+        rating: typeof custom.rating === 'number' ? custom.rating : 4.9,
+        reviewCount: typeof custom.reviewCount === 'number' ? custom.reviewCount : 1,
+        shortDescription: custom.shortDescription || '',
+        fullDescription: custom.fullDescription || '',
+        howToUse: custom.howToUse || '',
+        keyActives: Array.isArray(custom.keyActives) ? custom.keyActives : [],
+        skinTypes: Array.isArray(custom.skinTypes) ? custom.skinTypes : ['All Skin Types'],
+        variants: Array.isArray(custom.variants) && custom.variants.length
+          ? custom.variants
+          : [{ label: 'Standard', price: custom.price || 0 }],
+      };
+      const idx = products.findIndex((p) => p.id === normalizedCustom.id);
+      if (idx >= 0) {
+        products[idx] = normalizedCustom;
+      } else {
+        products.push(normalizedCustom);
+      }
+    }
+  }
   return {
     categories: DEFAULT_CATEGORIES,
-    products: DEFAULT_PRODUCTS,
+    products,
     reviews: DEFAULT_REVIEWS,
     faqs: DEFAULT_FAQS,
     promoCodes: DEFAULT_PROMO_CODES,
@@ -763,6 +1101,8 @@ function mapSupabaseProduct(row: Record<string, unknown>): Product {
   };
 }
 
+let loggedSeedRlsWarning = false;
+
 async function ensureCatalogSeeded(sb: SupabaseClient): Promise<boolean> {
   if (catalogSeedAttempted) return true;
 
@@ -772,7 +1112,10 @@ async function ensureCatalogSeeded(sb: SupabaseClient): Promise<boolean> {
       .select('id', { count: 'exact', head: true });
 
     if (countErr) {
-      console.error('Supabase catalog check error:', countErr.message);
+      if (!loggedSeedRlsWarning) {
+        loggedSeedRlsWarning = true;
+        console.warn('Supabase catalog check skipped:', countErr.message);
+      }
       return false;
     }
 
@@ -790,7 +1133,14 @@ async function ensureCatalogSeeded(sb: SupabaseClient): Promise<boolean> {
         .from('bb_categories')
         .upsert(catRows, { onConflict: 'id' });
       if (catErr) {
-        console.error('Supabase seed categories error:', catErr.message);
+        catalogSeedAttempted = true;
+        if (!loggedSeedRlsWarning) {
+          loggedSeedRlsWarning = true;
+          console.warn(
+            'Supabase catalog seeding skipped due to database policy (use SUPABASE_SERVICE_ROLE_KEY secret key to seed Supabase):',
+            catErr.message,
+          );
+        }
         return false;
       }
 
@@ -823,7 +1173,11 @@ async function ensureCatalogSeeded(sb: SupabaseClient): Promise<boolean> {
         .from('bb_products')
         .upsert(prodRows, { onConflict: 'id' });
       if (prodErr) {
-        console.error('Supabase seed products error:', prodErr.message);
+        catalogSeedAttempted = true;
+        if (!loggedSeedRlsWarning) {
+          loggedSeedRlsWarning = true;
+          console.warn('Supabase product seeding skipped:', prodErr.message);
+        }
         return false;
       }
 
@@ -867,11 +1221,11 @@ export async function getCatalogData(): Promise<CatalogPayload> {
   try {
     const sb = getSupabase();
     if (!sb) {
-      return buildFallbackCatalog();
+      return await buildFallbackCatalog();
     }
     const ready = await ensureCatalogSeeded(sb);
     if (!ready) {
-      return buildFallbackCatalog();
+      return await buildFallbackCatalog();
     }
 
     const [catRes, prodRes, revRes, faqRes, promoRes] = await Promise.all([
@@ -883,7 +1237,7 @@ export async function getCatalogData(): Promise<CatalogPayload> {
     ]);
 
     if (catRes.error || prodRes.error || !prodRes.data?.length) {
-      return buildFallbackCatalog();
+      return await buildFallbackCatalog();
     }
 
     const categories: CategoryItem[] = (catRes.data ?? []).map((row) => ({
@@ -941,6 +1295,417 @@ export async function getCatalogData(): Promise<CatalogPayload> {
     };
   } catch (err) {
     console.error('Supabase getCatalogData error:', err);
-    return buildFallbackCatalog();
+    return await buildFallbackCatalog();
   }
 }
+
+export interface StoreMetrics {
+  totalRevenue: number;
+  totalOrders: number;
+  activeOrders: number;
+  deliveredOrders: number;
+  cancelledOrders: number;
+  returnedOrders: number;
+  totalCustomers: number;
+  totalProducts: number;
+  totalSubscribers: number;
+  totalMessages: number;
+  averageOrderValue: number;
+}
+
+export async function getAllOrdersAdmin(): Promise<StoredOrderRecord[]> {
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const { data, error } = await sb
+        .from('bb_orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data) {
+        return data.map((row) => mapSupabaseOrder(row as Record<string, unknown>));
+      }
+    } catch (e) {
+      console.error('Supabase getAllOrdersAdmin error:', e);
+    }
+  }
+
+  const store = await readLocalStore();
+  return [...store.orders].sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso));
+}
+
+export async function updateOrderStatusAdmin(
+  orderId: string,
+  updates: {
+    status: string;
+    trackingStep?: 1 | 2 | 3 | 4;
+    trackingNumber?: string;
+    estimatedDelivery?: string;
+  },
+): Promise<StoredOrderRecord | null> {
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const payload: Record<string, unknown> = {
+        status: updates.status,
+        updated_at: new Date().toISOString(),
+      };
+      if (typeof updates.trackingStep === 'number') payload.tracking_step = updates.trackingStep;
+      if (updates.trackingNumber) payload.tracking_number = updates.trackingNumber;
+      if (updates.estimatedDelivery) payload.estimated_delivery = updates.estimatedDelivery;
+
+      const { data, error } = await sb
+        .from('bb_orders')
+        .update(payload)
+        .eq('order_id', orderId)
+        .select('*')
+        .maybeSingle();
+
+      if (!error && data) {
+        return mapSupabaseOrder(data as Record<string, unknown>);
+      }
+    } catch (e) {
+      console.error('Supabase updateOrderStatusAdmin error:', e);
+    }
+  }
+
+  const store = await readLocalStore();
+  const order = store.orders.find((o) => o.orderId === orderId);
+  if (!order) return null;
+  order.status = updates.status;
+  if (typeof updates.trackingStep === 'number') order.trackingStep = updates.trackingStep;
+  if (updates.trackingNumber) order.trackingNumber = updates.trackingNumber;
+  if (updates.estimatedDelivery) order.estimatedDelivery = updates.estimatedDelivery;
+  await writeLocalStore(store);
+  return order;
+}
+
+export async function updateOrderReturnStatusAdmin(
+  orderId: string,
+  returnStatus: string,
+): Promise<StoredOrderRecord | null> {
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const { data: existing } = await sb
+        .from('bb_orders')
+        .select('*')
+        .eq('order_id', orderId)
+        .maybeSingle();
+
+      if (existing) {
+        const mapped = mapSupabaseOrder(existing as Record<string, unknown>);
+        const currentReturn: OrderReturnInfo = mapped.returnInfo ?? {
+          requestedAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+          reason: 'Owner Resolution',
+          returnedItems: mapped.items.map((i) => i.name),
+          status: 'Pickup Scheduled',
+          refundAmount: mapped.total,
+        };
+        const updatedReturn: OrderReturnInfo = {
+          ...currentReturn,
+          status: returnStatus as OrderReturnInfo['status'],
+        };
+        const { data, error } = await sb
+          .from('bb_orders')
+          .update({
+            status: `Return: ${returnStatus}`,
+            return_info: updatedReturn,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('order_id', orderId)
+          .select('*')
+          .maybeSingle();
+
+        if (!error && data) {
+          return mapSupabaseOrder(data as Record<string, unknown>);
+        }
+      }
+    } catch (e) {
+      console.error('Supabase updateOrderReturnStatusAdmin error:', e);
+    }
+  }
+
+  const store = await readLocalStore();
+  const order = store.orders.find((o) => o.orderId === orderId);
+  if (!order) return null;
+  const currentReturn: OrderReturnInfo = order.returnInfo ?? {
+    requestedAt: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+    reason: 'Owner Resolution',
+    returnedItems: order.items.map((i) => i.name),
+    status: 'Pickup Scheduled',
+    refundAmount: order.total,
+  };
+  order.returnInfo = {
+    ...currentReturn,
+    status: returnStatus as OrderReturnInfo['status'],
+  };
+  order.status = `Return: ${returnStatus}`;
+  await writeLocalStore(store);
+  return order;
+}
+
+export async function getStoreMetricsAdmin(): Promise<StoreMetrics> {
+  const allOrders = await getAllOrdersAdmin();
+  const catalog = await getCatalogData();
+  const messages = await getContactMessagesAdmin();
+  const subscribers = await getNewsletterSubscribersAdmin();
+
+  let totalCustomers = 0;
+  const sb = getSupabase();
+  if (sb) {
+    const { count, error } = await sb.from('bb_users').select('id', { count: 'exact', head: true });
+    if (!error) {
+      totalCustomers = count ?? 0;
+    } else {
+      const store = await readLocalStore();
+      totalCustomers = store.users.length;
+    }
+  } else {
+    const store = await readLocalStore();
+    totalCustomers = store.users.length;
+  }
+
+  const completedOrActive = allOrders.filter((o) => !o.cancelInfo);
+  const totalRevenue = completedOrActive.reduce((sum, o) => sum + o.total, 0);
+  const averageOrderValue = completedOrActive.length ? Math.round(totalRevenue / completedOrActive.length) : 0;
+
+  const deliveredOrders = allOrders.filter(
+    (o) => o.trackingStep === 4 || o.status.toLowerCase().includes('delivered'),
+  ).length;
+  const cancelledOrders = allOrders.filter((o) => Boolean(o.cancelInfo)).length;
+  const returnedOrders = allOrders.filter((o) => Boolean(o.returnInfo)).length;
+  const activeOrders = allOrders.length - deliveredOrders - cancelledOrders;
+
+  return {
+    totalRevenue,
+    totalOrders: allOrders.length,
+    activeOrders: Math.max(0, activeOrders),
+    deliveredOrders,
+    cancelledOrders,
+    returnedOrders,
+    totalCustomers,
+    totalProducts: catalog.products.length,
+    totalSubscribers: subscribers.length,
+    totalMessages: messages.length,
+    averageOrderValue,
+  };
+}
+
+export async function addProductAdmin(productInput: Product): Promise<Product> {
+  const product: Product = {
+    ...productInput,
+    id: productInput.id?.trim() || `prod_${Date.now()}`,
+    brand: typeof productInput.brand === 'string' ? productInput.brand.trim() : '',
+    shortName: productInput.shortName?.trim() || productInput.name.trim(),
+    alt: productInput.alt?.trim() || productInput.name.trim(),
+    rating: productInput.rating || 4.9,
+    reviewCount: productInput.reviewCount || 1,
+    featured: Boolean(productInput.featured),
+    bestseller: Boolean(productInput.bestseller),
+    newArrival: Boolean(productInput.newArrival),
+    shortDescription: productInput.shortDescription || '',
+    fullDescription: productInput.fullDescription || '',
+    howToUse: productInput.howToUse || '',
+    keyActives: productInput.keyActives || [],
+    skinTypes: productInput.skinTypes || ['All Skin Types'],
+    variants: productInput.variants?.length
+      ? productInput.variants
+      : [{ label: 'Standard', price: productInput.price }],
+  };
+
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const row = {
+        id: product.id,
+        brand: product.brand || 'Beauty Bloom',
+        name: product.name,
+        short_name: product.shortName,
+        category: product.category,
+        price: product.price,
+        original_price: product.originalPrice ?? null,
+        rating: product.rating,
+        review_count: product.reviewCount,
+        image: product.image,
+        alt: product.alt || product.name,
+        badge: product.badge || null,
+        featured: product.featured,
+        bestseller: product.bestseller,
+        new_arrival: product.newArrival,
+        short_description: product.shortDescription,
+        full_description: product.fullDescription,
+        key_actives: product.keyActives,
+        skin_types: product.skinTypes,
+        how_to_use: product.howToUse || '',
+        variants: product.variants,
+        stock_qty: 50,
+        sort_order: 99,
+      };
+      const { data, error } = await sb.from('bb_products').upsert(row).select('*').single();
+      if (!error && data) {
+        return mapSupabaseProduct(data as Record<string, unknown>);
+      }
+    } catch (e) {
+      console.error('Supabase addProductAdmin error:', e);
+    }
+  }
+
+  const store = await readLocalStore();
+  const existingCustom = store.customProducts || [];
+  store.customProducts = [...existingCustom.filter((p) => p.id !== product.id), product];
+  store.deletedProductIds = (store.deletedProductIds || []).filter((id) => id !== product.id);
+  await writeLocalStore(store);
+  return product;
+}
+
+export async function updateProductAdmin(
+  productId: string,
+  updates: Partial<Product>,
+): Promise<Product | null> {
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const payload: Record<string, unknown> = {
+        updated_at: new Date().toISOString(),
+      };
+      if (typeof updates.brand === 'string') payload.brand = updates.brand;
+      if (typeof updates.name === 'string') payload.name = updates.name;
+      if (typeof updates.shortName === 'string') payload.short_name = updates.shortName;
+      if (typeof updates.category === 'string') payload.category = updates.category;
+      if (typeof updates.price === 'number') payload.price = updates.price;
+      if (typeof updates.originalPrice === 'number') payload.original_price = updates.originalPrice;
+      if (typeof updates.image === 'string') payload.image = updates.image;
+      if (typeof updates.badge === 'string' || updates.badge === null) payload.badge = updates.badge;
+      if (typeof updates.featured === 'boolean') payload.featured = updates.featured;
+      if (typeof updates.bestseller === 'boolean') payload.bestseller = updates.bestseller;
+      if (typeof updates.newArrival === 'boolean') payload.new_arrival = updates.newArrival;
+      if (typeof updates.shortDescription === 'string') payload.short_description = updates.shortDescription;
+      if (typeof updates.fullDescription === 'string') payload.full_description = updates.fullDescription;
+      if (Array.isArray(updates.variants)) payload.variants = updates.variants;
+      if (Array.isArray(updates.keyActives)) payload.key_actives = updates.keyActives;
+      if (Array.isArray(updates.skinTypes)) payload.skin_types = updates.skinTypes;
+      if (typeof updates.howToUse === 'string') payload.how_to_use = updates.howToUse;
+
+      const { data, error } = await sb
+        .from('bb_products')
+        .update(payload)
+        .eq('id', productId)
+        .select('*')
+        .maybeSingle();
+
+      if (!error && data) {
+        return mapSupabaseProduct(data as Record<string, unknown>);
+      }
+    } catch (e) {
+      console.error('Supabase updateProductAdmin error:', e);
+    }
+  }
+
+  const store = await readLocalStore();
+  const catalog = await getCatalogData();
+  const existing = catalog.products.find((p) => p.id === productId);
+  if (!existing) return null;
+
+  const updated: Product = {
+    ...existing,
+    ...updates,
+    id: productId,
+  };
+
+  const customList = (store.customProducts || []).filter((p) => p.id !== productId);
+  customList.push(updated);
+  store.customProducts = customList;
+  await writeLocalStore(store);
+  return updated;
+}
+
+export async function deleteProductAdmin(productId: string): Promise<boolean> {
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const { error } = await sb.from('bb_products').delete().eq('id', productId);
+      if (!error) return true;
+    } catch (e) {
+      console.error('Supabase deleteProductAdmin error:', e);
+    }
+  }
+
+  const store = await readLocalStore();
+  store.customProducts = (store.customProducts || []).filter((p) => p.id !== productId);
+  const deletedSet = new Set(store.deletedProductIds || []);
+  deletedSet.add(productId);
+  store.deletedProductIds = Array.from(deletedSet);
+  await writeLocalStore(store);
+  return true;
+}
+
+export async function getContactMessagesAdmin(): Promise<
+  Array<ContactSubmission & { id: string; createdAt: string }>
+> {
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const { data, error } = await sb
+        .from('bb_contact_messages')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data) {
+        return data.map((r) => ({
+          id: String(r.id),
+          name: String(r.name),
+          email: String(r.email),
+          message: String(r.message),
+          createdAt: String(r.created_at || new Date().toISOString()),
+        }));
+      }
+    } catch (e) {
+      console.error('Supabase getContactMessagesAdmin error:', e);
+    }
+  }
+
+  const store = await readLocalStore();
+  return store.contactMessages;
+}
+
+export async function deleteContactMessageAdmin(id: string): Promise<boolean> {
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const { error } = await sb.from('bb_contact_messages').delete().eq('id', id);
+      if (!error) return true;
+    } catch (e) {
+      console.error('Supabase deleteContactMessageAdmin error:', e);
+    }
+  }
+
+  const store = await readLocalStore();
+  store.contactMessages = store.contactMessages.filter((m) => m.id !== id);
+  await writeLocalStore(store);
+  return true;
+}
+
+export async function getNewsletterSubscribersAdmin(): Promise<
+  Array<{ email: string; createdAt: string }>
+> {
+  const sb = getSupabase();
+  if (sb) {
+    try {
+      const { data, error } = await sb
+        .from('bb_newsletter_subscribers')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (!error && data) {
+        return data.map((r) => ({
+          email: String(r.email),
+          createdAt: String(r.created_at || new Date().toISOString()),
+        }));
+      }
+    } catch (e) {
+      console.error('Supabase getNewsletterSubscribersAdmin error:', e);
+    }
+  }
+
+  const store = await readLocalStore();
+  return store.newsletterSubscribers;
+}
+

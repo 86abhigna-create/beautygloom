@@ -66,7 +66,7 @@ export interface OrderReturnInfo {
   reason: string;
   comments?: string;
   returnedItems: string[];
-  status: 'Return Requested' | 'Pickup Scheduled';
+  status: 'Return Requested' | 'Pickup Scheduled' | 'Approved' | 'Refund Completed' | 'Declined';
   refundAmount: number;
 }
 

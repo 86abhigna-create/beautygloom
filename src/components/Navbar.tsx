@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import type { CategoryId, UserAccount } from '../types/store';
 
 interface NavbarProps {
-  activeView: 'home' | 'shop';
+  activeView: 'home' | 'shop' | 'owner';
   activeCategory: CategoryId | 'all';
   cartCount: number;
   wishlistCount?: number;

@@ -20,6 +20,7 @@ export async function fetchCatalog(): Promise<CatalogResponse> {
 }
 
 let inMemoryAuthToken: string | null = null;
+let inMemoryAdminToken: string | null = null;
 
 export function setAuthToken(token: string | null): void {
   inMemoryAuthToken = token;
@@ -29,13 +30,22 @@ export function getAuthToken(): string | null {
   return inMemoryAuthToken;
 }
 
+export function setAdminToken(token: string | null): void {
+  inMemoryAdminToken = token;
+}
+
+export function getAdminToken(): string | null {
+  return inMemoryAdminToken;
+}
+
 async function requestJson<T>(url: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (typeof options.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  if (inMemoryAuthToken && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${inMemoryAuthToken}`);
+  const tokenToUse = url.startsWith('/api/admin') ? inMemoryAdminToken : inMemoryAuthToken;
+  if (tokenToUse && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${tokenToUse}`);
   }
 
   const response = await fetch(url, { ...options, headers });
@@ -63,6 +73,8 @@ export interface AuthSessionResponse {
   cart: CartItem[];
   wishlist: string[];
   orders: OrderRecord[];
+  isOwner?: boolean;
+  adminToken?: string;
 }
 
 export async function signupAccount(input: {
@@ -165,3 +177,127 @@ export async function subscribeNewsletter(email: string): Promise<{ ok: boolean 
     body: JSON.stringify({ email }),
   });
 }
+
+// ==========================================
+// Owner & Admin Portal Client APIs
+// ==========================================
+
+export interface AdminMetrics {
+  totalRevenue: number;
+  totalOrders: number;
+  activeOrders: number;
+  deliveredOrders: number;
+  cancelledOrders: number;
+  returnedOrders: number;
+  totalCustomers: number;
+  totalProducts: number;
+  totalSubscribers: number;
+  totalMessages: number;
+  averageOrderValue: number;
+}
+
+export interface AdminMessage {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface AdminSubscriber {
+  email: string;
+  createdAt: string;
+}
+
+export async function adminLogin(passcode: string): Promise<{ token: string; role: string }> {
+  const res = await requestJson<{ token: string; role: string }>('/api/admin/login', {
+    method: 'POST',
+    body: JSON.stringify({ passcode }),
+  });
+  setAdminToken(res.token);
+  return res;
+}
+
+export async function fetchAdminMetrics(): Promise<AdminMetrics> {
+  return requestJson<AdminMetrics>('/api/admin/metrics');
+}
+
+export async function fetchAdminOrders(): Promise<{ orders: OrderRecord[] }> {
+  return requestJson<{ orders: OrderRecord[] }>('/api/admin/orders');
+}
+
+export async function updateAdminOrderStatus(
+  orderId: string,
+  payload: {
+    status: string;
+    trackingStep?: 1 | 2 | 3 | 4;
+    trackingNumber?: string;
+    estimatedDelivery?: string;
+  },
+): Promise<{ order: OrderRecord }> {
+  return requestJson<{ order: OrderRecord }>(
+    `/api/admin/orders/${encodeURIComponent(orderId)}/status`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function updateAdminOrderReturn(
+  orderId: string,
+  returnStatus: string,
+): Promise<{ order: OrderRecord }> {
+  return requestJson<{ order: OrderRecord }>(
+    `/api/admin/orders/${encodeURIComponent(orderId)}/return`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ returnStatus }),
+    },
+  );
+}
+
+export async function fetchAdminProducts(): Promise<{
+  products: Product[];
+  categories: CategoryItem[];
+}> {
+  return requestJson<{ products: Product[]; categories: CategoryItem[] }>('/api/admin/products');
+}
+
+export async function createAdminProduct(payload: Partial<Product>): Promise<{ product: Product }> {
+  return requestJson<{ product: Product }>('/api/admin/products', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAdminProduct(
+  id: string,
+  payload: Partial<Product>,
+): Promise<{ product: Product }> {
+  return requestJson<{ product: Product }>(`/api/admin/products/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteAdminProduct(id: string): Promise<{ ok: boolean }> {
+  return requestJson<{ ok: boolean }>(`/api/admin/products/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function fetchAdminMessages(): Promise<{ messages: AdminMessage[] }> {
+  return requestJson<{ messages: AdminMessage[] }>('/api/admin/messages');
+}
+
+export async function deleteAdminMessage(id: string): Promise<{ ok: boolean }> {
+  return requestJson<{ ok: boolean }>(`/api/admin/messages/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function fetchAdminSubscribers(): Promise<{ subscribers: AdminSubscriber[] }> {
+  return requestJson<{ subscribers: AdminSubscriber[] }>('/api/admin/subscribers');
+}
+

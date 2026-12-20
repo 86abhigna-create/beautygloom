@@ -2,7 +2,7 @@ import React from 'react';
 import type { UserAccount } from '../types/store';
 
 interface BottomNavProps {
-  activeView: 'home' | 'shop';
+  activeView: 'home' | 'shop' | 'owner';
   wishlistCount: number;
   user: UserAccount | null;
   onNavigateHome: () => void;

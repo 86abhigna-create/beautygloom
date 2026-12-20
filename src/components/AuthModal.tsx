@@ -20,6 +20,7 @@ export interface AuthSubmitPayload {
 interface AuthModalProps {
   open: boolean;
   initialMode?: 'login' | 'signup';
+  authPrompt?: string | null;
   user: UserAccount | null;
   orders: OrderRecord[];
   wishlistIds: string[];
@@ -89,6 +90,7 @@ const CANCEL_REASONS = [
 export const AuthModal: React.FC<AuthModalProps> = ({
   open,
   initialMode = 'login',
+  authPrompt = null,
   user,
   orders,
   wishlistIds,
@@ -279,7 +281,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-3 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-label="Beauty Bloom Account"
@@ -1163,9 +1165,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          {product.brand &&
-                            product.brand.trim().toLowerCase() !==
-                              product.name.trim().toLowerCase() && (
+                          {Boolean(product.brand?.trim()) &&
+                            (product.brand || '').trim().toLowerCase() !==
+                              (product.name || '').trim().toLowerCase() && (
                               <span className="font-label text-label-sm text-light-secondary uppercase tracking-wider">
                                 {product.brand}
                               </span>
@@ -1324,17 +1326,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </>
         ) : (
           <div className="p-gutter-lg">
+            {authPrompt && (
+              <div
+                role="status"
+                className="mb-gutter-md rounded-xl bg-blush-tint/80 border border-light-primary/25 px-3.5 py-2.5 flex items-start gap-2.5"
+              >
+                <span
+                  className="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5"
+                  aria-hidden="true"
+                >
+                  lock_open
+                </span>
+                <p className="font-body text-body-sm text-light-on-surface leading-snug">
+                  {authPrompt}
+                </p>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-1 p-1 rounded-full bg-light-surface-container-low mb-gutter-md">
               <button
                 type="button"
                 onClick={() => {
                   setMode('login');
                   setAuthError(null);
+                  setShowPassword(false);
                 }}
                 className={`rounded-full py-2 font-label text-label-md transition-colors cursor-pointer ${
                   mode === 'login'
                     ? 'bg-light-surface-container-lowest text-light-on-surface shadow-sm'
-                    : 'text-light-on-surface-variant'
+                    : 'text-light-on-surface-variant hover:text-light-on-surface'
                 }`}
               >
                 Sign In
@@ -1344,11 +1363,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 onClick={() => {
                   setMode('signup');
                   setAuthError(null);
+                  setShowPassword(false);
                 }}
                 className={`rounded-full py-2 font-label text-label-md transition-colors cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-light-surface-container-lowest text-light-on-surface shadow-sm'
-                    : 'text-light-on-surface-variant'
+                    : 'text-light-on-surface-variant hover:text-light-on-surface'
                 }`}
               >
                 Create Account
