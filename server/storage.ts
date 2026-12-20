@@ -771,17 +771,33 @@ export async function syncCustomerToSupabaseAuth(input: {
   const sb = getSupabase();
   if (!sb) return;
   try {
-    await sb.auth.admin.createUser({
-      email: input.email.trim().toLowerCase(),
-      password: input.password,
-      email_confirm: true,
-      user_metadata: {
-        name: input.name.trim(),
-        phone: input.phone?.trim() || undefined,
-      },
-    });
-  } catch {
-    // Ignore if user already exists in auth.users or auth admin sync is unavailable
+    const normalizedEmail = input.email.trim().toLowerCase();
+    const { data: existingList } = await sb.auth.admin.listUsers();
+    const existingAuthUser = existingList?.users?.find(
+      (u) => (u.email || '').toLowerCase() === normalizedEmail,
+    );
+
+    if (existingAuthUser) {
+      await sb.auth.admin.updateUserById(existingAuthUser.id, {
+        password: input.password,
+        user_metadata: {
+          name: input.name.trim(),
+          phone: input.phone?.trim() || undefined,
+        },
+      });
+    } else {
+      await sb.auth.admin.createUser({
+        email: normalizedEmail,
+        password: input.password,
+        email_confirm: true,
+        user_metadata: {
+          name: input.name.trim(),
+          phone: input.phone?.trim() || undefined,
+        },
+      });
+    }
+  } catch (err) {
+    console.warn('Sync customer to Supabase auth warning:', err instanceof Error ? err.message : err);
   }
 }
 

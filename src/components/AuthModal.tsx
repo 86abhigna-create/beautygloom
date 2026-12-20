@@ -131,13 +131,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setMode(initialMode);
       setAuthError(null);
       setActionError(null);
-      if (orders.length > 0) {
-        const firstOrder = orders[0];
-        setSelectedOrderId(firstOrder.orderId);
-        setSelectedItemNames(firstOrder.items.map((item) => item.name));
-      }
     }
-  }, [open, initialMode, orders]);
+  }, [open, initialMode]);
+
+  useEffect(() => {
+    if (open && orders.length > 0) {
+      const firstOrder = orders[0];
+      setSelectedOrderId(firstOrder.orderId);
+      setSelectedItemNames(firstOrder.items.map((item) => item.name));
+    }
+  }, [open, orders]);
 
   useEffect(() => {
     if (!open) return;
@@ -193,15 +196,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setAuthError('Please enter your password.');
       return;
     }
-    if (mode === 'signup') {
-      if (password.length < 6) {
-        setAuthError('Password must be at least 6 characters.');
-        return;
-      }
-      if (!trimmedName && trimmedEmail.toLowerCase() !== 'neravatiabhigna29@gmail.com') {
-        setAuthError('Please enter your full name.');
-        return;
-      }
+    if (mode === 'signup' && password.length < 6) {
+      setAuthError('Password must be at least 6 characters.');
+      return;
     }
 
     setAuthError(null);
@@ -209,7 +206,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       await onLogin({
         mode,
-        name: mode === 'signup' ? trimmedName || 'Customer' : undefined,
+        name: mode === 'signup' && trimmedName ? trimmedName : undefined,
         email: trimmedEmail,
         password,
         phone: mode === 'signup' && phone.trim() ? phone.trim() : undefined,
@@ -1400,7 +1397,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode === 'signup' && (
                 <div className="flex flex-col gap-1">
                   <label htmlFor="auth-name" className="font-label text-label-md text-light-on-surface">
-                    Full Name
+                    Full Name (Optional)
                   </label>
                   <input
                     id="auth-name"

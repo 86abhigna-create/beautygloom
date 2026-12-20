@@ -142,16 +142,34 @@ async function requireAuth(
   }
 }
 
-function isOwnerCredentials(email: string, password: string): boolean {
+function isOwnerEmail(email: string): boolean {
   const normalizedEmail = email.trim().toLowerCase();
-  const expectedPasscode = process.env.OWNER_PASSCODE?.trim() || 'bloom2026';
   const configuredEmails = (
     process.env.OWNER_EMAIL || 'neravatiabhigna29@gmail.com,owner@beautybloom.com'
   )
     .split(',')
     .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean);
-  return configuredEmails.includes(normalizedEmail) && password.trim() === expectedPasscode;
+  return configuredEmails.includes(normalizedEmail);
+}
+
+function isOwnerCredentials(email: string, password: string): boolean {
+  const expectedPasscode = process.env.OWNER_PASSCODE?.trim() || 'bloom2026';
+  return isOwnerEmail(email) && password.trim() === expectedPasscode;
+}
+
+function deriveNameFromEmail(email: string): string {
+  const local = email.split('@')[0] || 'Customer';
+  const cleaned = local
+    .replace(/[._-]+/g, ' ')
+    .replace(/\d+/g, ' ')
+    .trim();
+  if (!cleaned) return 'Beauty Bloom Member';
+  return cleaned
+    .split(/\s+/)
+    .slice(0, 3)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(' ');
 }
 
 function requireAdmin(req: Request, res: Response, next: NextFunction): void {
@@ -238,7 +256,7 @@ async function startServer() {
   app.post('/api/auth/signup', async (req, res) => {
     try {
       const body = req.body as Record<string, unknown>;
-      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      const rawName = typeof body.name === 'string' ? body.name.trim() : '';
       const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
       const password = typeof body.password === 'string' ? body.password : '';
       const phone = typeof body.phone === 'string' ? body.phone.trim() : undefined;
@@ -257,16 +275,21 @@ async function startServer() {
         return;
       }
 
-      if (!name || name.length < 1 || name.length > 80) {
-        res.status(400).json({ error: 'Please enter your full name.' });
+      if (isOwnerEmail(email)) {
+        res.status(401).json({ error: 'Incorrect password. Please try again.' });
         return;
       }
+
       if (!EMAIL_REGEX.test(email)) {
         res.status(400).json({ error: 'Please enter a valid email address.' });
         return;
       }
       if (password.length < 6 || password.length > 128) {
         res.status(400).json({ error: 'Password must be at least 6 characters.' });
+        return;
+      }
+      if (rawName.length > 80) {
+        res.status(400).json({ error: 'Full name must be 80 characters or fewer.' });
         return;
       }
       if (phone) {
@@ -277,28 +300,59 @@ async function startServer() {
         }
       }
 
+      const displayName = rawName || deriveNameFromEmail(email);
       const existing = await findUserByEmail(email);
       if (existing) {
-        res.status(409).json({ error: 'An account with this email already exists. Please sign in.' });
+        const passwordValid = await verifyPassword(password, existing.passwordHash);
+        if (passwordValid) {
+          await syncCustomerToSupabaseAuth({
+            email: existing.email,
+            password,
+            name: existing.name,
+            phone: existing.phone,
+          });
+          const [state, orders] = await Promise.all([
+            getUserState(existing.id),
+            getOrdersForUser(existing.id),
+          ]);
+          const token = createSessionToken({ id: existing.id, email: existing.email });
+          res.json({
+            token,
+            user: toPublicUser(existing),
+            cart: state.cart,
+            wishlist: state.wishlist,
+            orders: orders.map(toPublicOrder),
+          });
+          return;
+        }
+        res.status(409).json({
+          error: 'An account with this email already exists. Please sign in with its password.',
+        });
         return;
       }
 
+      const sbAuthUser = await trySupabaseAuthPasswordSignIn(email, password);
       const passwordHash = await hashPassword(password);
       const catalog = await getCatalogData();
       const initialCart = sanitizeCartItems(body.cart, catalog.products);
       const initialWishlist = sanitizeWishlistIds(body.wishlist, catalog.products);
 
       const user = await createUser({
-        email,
-        name,
-        phone,
+        email: sbAuthUser?.email ?? email,
+        name: rawName || sbAuthUser?.name || displayName,
+        phone: phone || sbAuthUser?.phone,
         passwordHash,
         initialState: {
           cart: initialCart,
           wishlist: initialWishlist,
         },
       });
-      void syncCustomerToSupabaseAuth({ email, password, name, phone });
+      await syncCustomerToSupabaseAuth({
+        email: user.email,
+        password,
+        name: user.name,
+        phone: user.phone,
+      });
 
       const token = createSessionToken({ id: user.id, email: user.email });
       res.status(201).json({
@@ -344,20 +398,34 @@ async function startServer() {
       let user = await findUserByEmail(email);
       if (!user) {
         const sbAuthUser = await trySupabaseAuthPasswordSignIn(email, password);
-        if (!sbAuthUser) {
-          res.status(401).json({
-            error: 'No account found with this email. Please switch to Create Account to sign up first.',
+        if (sbAuthUser) {
+          const passwordHash = await hashPassword(password);
+          user = await createUser({
+            email: sbAuthUser.email,
+            name: sbAuthUser.name,
+            phone: sbAuthUser.phone,
+            passwordHash,
+            initialState: { cart: [], wishlist: [] },
           });
-          return;
+        } else {
+          if (isOwnerEmail(email)) {
+            res.status(401).json({ error: 'Incorrect password. Please try again.' });
+            return;
+          }
+          if (password.length < 6 || password.length > 128) {
+            res.status(400).json({ error: 'Password must be at least 6 characters.' });
+            return;
+          }
+          const displayName = deriveNameFromEmail(email);
+          const passwordHash = await hashPassword(password);
+          user = await createUser({
+            email,
+            name: displayName,
+            passwordHash,
+            initialState: { cart: [], wishlist: [] },
+          });
+          await syncCustomerToSupabaseAuth({ email, password, name: displayName });
         }
-        const passwordHash = await hashPassword(password);
-        user = await createUser({
-          email: sbAuthUser.email,
-          name: sbAuthUser.name,
-          phone: sbAuthUser.phone,
-          passwordHash,
-          initialState: { cart: [], wishlist: [] },
-        });
       } else {
         const passwordValid = await verifyPassword(password, user.passwordHash);
         if (!passwordValid) {
