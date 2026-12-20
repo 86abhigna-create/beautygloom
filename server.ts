@@ -27,9 +27,11 @@ import {
   saveContactMessage,
   saveNewsletterSubscriber,
   saveUserState,
+  syncCustomerToSupabaseAuth,
   syncLocalStoreToSupabase,
   toPublicOrder,
   toPublicUser,
+  trySupabaseAuthPasswordSignIn,
   updateOrderCancel,
   updateOrderReturn,
   updateOrderStatusAdmin,
@@ -293,6 +295,7 @@ async function startServer() {
           wishlist: initialWishlist,
         },
       });
+      void syncCustomerToSupabaseAuth({ email, password, name, phone });
 
       const token = createSessionToken({ id: user.id, email: user.email });
       res.status(201).json({
@@ -335,16 +338,35 @@ async function startServer() {
         return;
       }
 
-      const user = await findUserByEmail(email);
+      let user = await findUserByEmail(email);
       if (!user) {
-        res.status(401).json({ error: 'Invalid email or password.' });
-        return;
-      }
-
-      const passwordValid = await verifyPassword(password, user.passwordHash);
-      if (!passwordValid) {
-        res.status(401).json({ error: 'Invalid email or password.' });
-        return;
+        const sbAuthUser = await trySupabaseAuthPasswordSignIn(email, password);
+        if (!sbAuthUser) {
+          res.status(401).json({
+            error: 'No account found with this email. Please switch to Create Account to sign up first.',
+          });
+          return;
+        }
+        const passwordHash = await hashPassword(password);
+        user = await createUser({
+          email: sbAuthUser.email,
+          name: sbAuthUser.name,
+          phone: sbAuthUser.phone,
+          passwordHash,
+          initialState: { cart: [], wishlist: [] },
+        });
+      } else {
+        const passwordValid = await verifyPassword(password, user.passwordHash);
+        if (!passwordValid) {
+          res.status(401).json({ error: 'Incorrect password. Please try again.' });
+          return;
+        }
+        void syncCustomerToSupabaseAuth({
+          email: user.email,
+          password,
+          name: user.name,
+          phone: user.phone,
+        });
       }
 
       const [state, orders] = await Promise.all([

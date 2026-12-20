@@ -240,6 +240,8 @@ export async function checkStorageStatus(): Promise<{
   categoriesCount?: number;
   productsCount?: number;
   usersCount?: number;
+  validHashUsers?: number;
+  authUsersCount?: number;
   ordersCount?: number;
   messagesCount?: number;
   subscribersCount?: number;
@@ -256,13 +258,14 @@ export async function checkStorageStatus(): Promise<{
   const configuredHost = normalizedUrl ? new URL(normalizedUrl).hostname : undefined;
   const keyRole = getConfiguredSupabaseKeyRole();
   try {
-    const [prodRes, catRes, userRes, orderRes, msgRes, subRes] = await Promise.all([
+    const [prodRes, catRes, userRes, orderRes, msgRes, subRes, authRes] = await Promise.all([
       sb.from('bb_products').select('id', { count: 'exact', head: true }),
       sb.from('bb_categories').select('id', { count: 'exact', head: true }),
-      sb.from('bb_users').select('id', { count: 'exact', head: true }),
+      sb.from('bb_users').select('id, password_hash', { count: 'exact' }),
       sb.from('bb_orders').select('id', { count: 'exact', head: true }),
       sb.from('bb_contact_messages').select('id', { count: 'exact', head: true }),
       sb.from('bb_newsletter_subscribers').select('id', { count: 'exact', head: true }),
+      sb.auth.admin.listUsers({ perPage: 10 }).catch(() => ({ data: { users: [] } })),
     ]);
     if (prodRes.error || catRes.error) {
       const errObj = prodRes.error || catRes.error;
@@ -275,6 +278,9 @@ export async function checkStorageStatus(): Promise<{
         errorCause: errObj?.details || errObj?.hint || undefined,
       };
     }
+    const validHashUsers = (userRes.data ?? []).filter(
+      (r) => typeof r.password_hash === 'string' && r.password_hash.includes(':'),
+    ).length;
     const isPublicKey = keyRole === 'publishable' || keyRole === 'anon';
     return {
       storage: 'supabase',
@@ -284,6 +290,8 @@ export async function checkStorageStatus(): Promise<{
       categoriesCount: catRes.count ?? 0,
       productsCount: prodRes.count ?? 0,
       usersCount: userRes.count ?? 0,
+      validHashUsers,
+      authUsersCount: authRes?.data?.users?.length ?? 0,
       ordersCount: orderRes.count ?? 0,
       messagesCount: msgRes.count ?? 0,
       subscribersCount: subRes.count ?? 0,
@@ -751,6 +759,56 @@ export async function createUser(input: {
   store.userStates[record.id] = input.initialState ?? { cart: [], wishlist: [] };
   await writeLocalStore(store);
   return record;
+}
+
+export async function syncCustomerToSupabaseAuth(input: {
+  email: string;
+  password: string;
+  name: string;
+  phone?: string;
+}): Promise<void> {
+  const sb = getSupabase();
+  if (!sb) return;
+  try {
+    await sb.auth.admin.createUser({
+      email: input.email.trim().toLowerCase(),
+      password: input.password,
+      email_confirm: true,
+      user_metadata: {
+        name: input.name.trim(),
+        phone: input.phone?.trim() || undefined,
+      },
+    });
+  } catch {
+    // Ignore if user already exists in auth.users or auth admin sync is unavailable
+  }
+}
+
+export async function trySupabaseAuthPasswordSignIn(
+  email: string,
+  password: string,
+): Promise<{ email: string; name: string; phone?: string } | null> {
+  const sb = getSupabase();
+  if (!sb) return null;
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
+    });
+    if (error || !data.user) return null;
+    const meta = (data.user.user_metadata ?? {}) as Record<string, unknown>;
+    const rawName = typeof meta.name === 'string' && meta.name.trim()
+      ? meta.name.trim()
+      : (data.user.email ?? email).split('@')[0];
+    const phone = typeof meta.phone === 'string' ? meta.phone.trim() : undefined;
+    return {
+      email: (data.user.email ?? email).trim().toLowerCase(),
+      name: rawName,
+      phone,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function getUserState(userId: string): Promise<UserStatePayload> {

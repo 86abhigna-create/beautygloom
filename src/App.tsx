@@ -452,11 +452,9 @@ export default function App() {
           setCart(session.cart);
           setWishlist(session.wishlist);
           setOrders(session.orders);
-          if (authPromptMessage) {
-            setAuthOpen(false);
-          }
+          setAuthOpen(false);
           setAuthPromptMessage(null);
-          showToast('Signed in to your Account');
+          showToast(`Welcome, ${session.user.name}!`);
         }}
         onLogout={() => {
           setAuthToken(null);

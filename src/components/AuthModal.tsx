@@ -1453,12 +1453,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               )}
 
               {authError && (
-                <p
+                <div
                   role="alert"
-                  className="rounded-lg bg-light-error-container/40 border border-light-error/30 px-3.5 py-2.5 font-body text-body-sm text-light-error"
+                  className="rounded-lg bg-light-error-container/40 border border-light-error/30 px-3.5 py-2.5 font-body text-body-sm text-light-error flex flex-col gap-2"
                 >
-                  {authError}
-                </p>
+                  <p>{authError}</p>
+                  {mode === 'login' && authError.toLowerCase().includes('create account') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('signup');
+                        setAuthError(null);
+                      }}
+                      className="self-start font-label text-label-md text-light-primary underline underline-offset-2 hover:text-light-primary-container cursor-pointer"
+                    >
+                      Switch to Create Account with this email →
+                    </button>
+                  )}
+                </div>
               )}
 
               <button
