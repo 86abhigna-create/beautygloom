@@ -19,11 +19,32 @@ export async function fetchCatalog(): Promise<CatalogResponse> {
   return requestJson<CatalogResponse>('/api/catalog');
 }
 
-let inMemoryAuthToken: string | null = null;
+const AUTH_TOKEN_STORAGE_KEY = 'bb_auth_token_v1';
+
+function readStoredAuthToken(): string | null {
+  try {
+    return typeof window !== 'undefined' ? window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY) : null;
+  } catch {
+    return null;
+  }
+}
+
+let inMemoryAuthToken: string | null = readStoredAuthToken();
 let inMemoryAdminToken: string | null = null;
 
 export function setAuthToken(token: string | null): void {
   inMemoryAuthToken = token;
+  try {
+    if (typeof window !== 'undefined') {
+      if (token) {
+        window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+      } else {
+        window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      }
+    }
+  } catch {
+    // Ignore storage access errors
+  }
 }
 
 export function getAuthToken(): string | null {
@@ -99,6 +120,10 @@ export async function loginAccount(input: {
     method: 'POST',
     body: JSON.stringify(input),
   });
+}
+
+export async function fetchAccountSession(): Promise<Omit<AuthSessionResponse, 'token'>> {
+  return requestJson<Omit<AuthSessionResponse, 'token'>>('/api/account');
 }
 
 export async function saveAccountState(state: {

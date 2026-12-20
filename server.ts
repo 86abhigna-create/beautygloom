@@ -58,7 +58,7 @@ const STANDARD_SHIPPING_FEE = 79;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PIN_REGEX = /^[0-9]{6}$/;
-const PHONE_REGEX = /^[0-9+\-\s]{10,15}$/;
+const PHONE_REGEX = /^[0-9+\-\s()]{7,20}$/;
 
 function sanitizeCartItems(raw: unknown, products: Product[]): CartItem[] {
   if (!Array.isArray(raw)) return [];
@@ -255,7 +255,7 @@ async function startServer() {
         return;
       }
 
-      if (!name || name.length < 2 || name.length > 80) {
+      if (!name || name.length < 1 || name.length > 80) {
         res.status(400).json({ error: 'Please enter your full name.' });
         return;
       }

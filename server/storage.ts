@@ -95,6 +95,13 @@ function getSessionSecret(): Buffer {
   if (configured) {
     return Buffer.from(configured, 'utf8');
   }
+  const seed =
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
+    process.env.SUPABASE_SECRET_KEY?.trim() ||
+    process.env.APPLET_ID?.trim();
+  if (seed) {
+    return createHmac('sha256', 'beauty-bloom-session-v1').update(seed).digest();
+  }
   if (!ephemeralSessionSecret) {
     ephemeralSessionSecret = randomBytes(32);
   }

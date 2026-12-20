@@ -18,6 +18,7 @@ import { WishlistDrawer } from './components/WishlistDrawer';
 import { useCatalog } from './context/CatalogContext';
 import {
   cancelOrderItems,
+  fetchAccountSession,
   getAdminToken,
   getAuthToken,
   loginAccount,
@@ -81,6 +82,18 @@ export default function App() {
 
   useEffect(() => {
     clearGuestStorage();
+    const existingToken = getAuthToken();
+    if (!existingToken) return;
+    void fetchAccountSession()
+      .then((session) => {
+        setUser(session.user);
+        setCart(session.cart);
+        setWishlist(session.wishlist);
+        setOrders(session.orders);
+      })
+      .catch(() => {
+        setAuthToken(null);
+      });
   }, []);
 
   useEffect(() => {
@@ -439,6 +452,9 @@ export default function App() {
           setCart(session.cart);
           setWishlist(session.wishlist);
           setOrders(session.orders);
+          if (authPromptMessage) {
+            setAuthOpen(false);
+          }
           setAuthPromptMessage(null);
           showToast('Signed in to your Account');
         }}

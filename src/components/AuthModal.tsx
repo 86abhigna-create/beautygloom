@@ -1417,7 +1417,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     id="auth-password"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    minLength={6}
+                    minLength={mode === 'signup' ? 6 : 1}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={mode === 'signup' ? 'Create a password (min 6 chars)' : 'Enter your password'}
