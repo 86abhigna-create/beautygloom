@@ -397,35 +397,23 @@ async function startServer() {
 
       let user = await findUserByEmail(email);
       if (!user) {
-        const sbAuthUser = await trySupabaseAuthPasswordSignIn(email, password);
-        if (sbAuthUser) {
-          const passwordHash = await hashPassword(password);
-          user = await createUser({
-            email: sbAuthUser.email,
-            name: sbAuthUser.name,
-            phone: sbAuthUser.phone,
-            passwordHash,
-            initialState: { cart: [], wishlist: [] },
-          });
-        } else {
-          if (isOwnerEmail(email)) {
-            res.status(401).json({ error: 'Incorrect password. Please try again.' });
-            return;
-          }
-          if (password.length < 6 || password.length > 128) {
-            res.status(400).json({ error: 'Password must be at least 6 characters.' });
-            return;
-          }
-          const displayName = deriveNameFromEmail(email);
-          const passwordHash = await hashPassword(password);
-          user = await createUser({
-            email,
-            name: displayName,
-            passwordHash,
-            initialState: { cart: [], wishlist: [] },
-          });
-          await syncCustomerToSupabaseAuth({ email, password, name: displayName });
+        if (isOwnerEmail(email)) {
+          res.status(401).json({ error: 'Incorrect password. Please try again.' });
+          return;
         }
+        if (password.length < 6 || password.length > 128) {
+          res.status(400).json({ error: 'Password must be at least 6 characters.' });
+          return;
+        }
+        const displayName = deriveNameFromEmail(email);
+        const passwordHash = await hashPassword(password);
+        user = await createUser({
+          email,
+          name: displayName,
+          passwordHash,
+          initialState: { cart: [], wishlist: [] },
+        });
+        await syncCustomerToSupabaseAuth({ email, password, name: displayName });
       } else {
         const passwordValid = await verifyPassword(password, user.passwordHash);
         if (!passwordValid) {
