@@ -770,34 +770,33 @@ export async function syncCustomerToSupabaseAuth(input: {
 }): Promise<void> {
   const sb = getSupabase();
   if (!sb) return;
-  try {
-    const normalizedEmail = input.email.trim().toLowerCase();
-    const { data: existingList } = await sb.auth.admin.listUsers();
-    const existingAuthUser = existingList?.users?.find(
-      (u) => (u.email || '').toLowerCase() === normalizedEmail,
-    );
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const password = input.password;
+  const name = input.name.trim();
+  const phone = input.phone?.trim() || undefined;
 
-    if (existingAuthUser) {
-      await sb.auth.admin.updateUserById(existingAuthUser.id, {
-        password: input.password,
-        user_metadata: {
-          name: input.name.trim(),
-          phone: input.phone?.trim() || undefined,
-        },
-      });
-    } else {
-      await sb.auth.admin.createUser({
-        email: normalizedEmail,
-        password: input.password,
-        email_confirm: true,
-        user_metadata: {
-          name: input.name.trim(),
-          phone: input.phone?.trim() || undefined,
-        },
-      });
+  try {
+    await sb.auth.admin.createUser({
+      email: normalizedEmail,
+      password,
+      email_confirm: true,
+      user_metadata: { name, phone },
+    });
+  } catch {
+    try {
+      const { data: existingList } = await sb.auth.admin.listUsers();
+      const existingAuthUser = existingList?.users?.find(
+        (u) => (u.email || '').toLowerCase() === normalizedEmail,
+      );
+      if (existingAuthUser) {
+        await sb.auth.admin.updateUserById(existingAuthUser.id, {
+          password,
+          user_metadata: { name, phone },
+        });
+      }
+    } catch (err2) {
+      console.warn('Sync customer to Supabase auth warning:', err2 instanceof Error ? err2.message : err2);
     }
-  } catch (err) {
-    console.warn('Sync customer to Supabase auth warning:', err instanceof Error ? err.message : err);
   }
 }
 
