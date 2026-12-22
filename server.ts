@@ -347,12 +347,16 @@ async function startServer() {
           wishlist: initialWishlist,
         },
       });
-      await syncCustomerToSupabaseAuth({
-        email: user.email,
-        password,
-        name: user.name,
-        phone: user.phone,
-      });
+      try {
+        await syncCustomerToSupabaseAuth({
+          email: user.email,
+          password,
+          name: user.name,
+          phone: user.phone,
+        });
+      } catch (syncErr) {
+        console.warn('Background Supabase auth sync warning:', syncErr);
+      }
 
       const token = createSessionToken({ id: user.id, email: user.email });
       res.status(201).json({
