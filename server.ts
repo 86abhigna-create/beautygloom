@@ -424,12 +424,16 @@ async function startServer() {
           res.status(401).json({ error: 'Incorrect password. Please try again.' });
           return;
         }
-        void syncCustomerToSupabaseAuth({
-          email: user.email,
-          password,
-          name: user.name,
-          phone: user.phone,
-        });
+        try {
+          await syncCustomerToSupabaseAuth({
+            email: user.email,
+            password,
+            name: user.name,
+            phone: user.phone,
+          });
+        } catch (syncErr) {
+          console.warn('Background Supabase auth sync warning during login:', syncErr);
+        }
       }
 
       const [state, orders] = await Promise.all([
